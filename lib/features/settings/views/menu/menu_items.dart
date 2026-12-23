@@ -13,6 +13,11 @@ import 'package:rein_player/features/playback/controller/native_playback_backend
 import 'package:rein_player/features/playback/controller/playlist_type_controller.dart';
 import 'package:rein_player/features/playback/controller/subtitle_controller.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
+import 'package:rein_player/features/playback/controller/video_processing_controller.dart';
+import 'package:rein_player/features/playback/controller/controls_controller.dart';
+import 'package:rein_player/features/video/video_processing_dialog.dart';
+import 'package:rein_player/features/video/video_capture_dialog.dart';
+import 'package:rein_player/features/video/stereo3d_dialog.dart';
 import 'package:rein_player/features/player_frame/controller/window_actions_controller.dart';
 import 'package:rein_player/features/playlist/controller/album_content_controller.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
@@ -196,6 +201,71 @@ List<RpMenuItem> get defaultMenuData {
           onTap: SubtitleController.to.loadSubtitle,
         ),
         RpMenuItem(
+          icon: Icons.copy,
+          text: LocaleKeys.menuCopySubtitle.tr,
+          onTap: SubtitleController.to.copyCurrentSubtitleToClipboard,
+        ),
+        RpMenuItem(
+          icon: Icons.translate,
+          text: LocaleKeys.menuTranslateSubtitle.tr,
+          onTap: SubtitleController.to.translateCurrentSubtitle,
+        ),
+        RpMenuItem(
+          icon: Icons.record_voice_over,
+          text: LocaleKeys.menuCreateSubtitlesWhisper.tr,
+          onTap: SubtitleController.to.createSubtitlesFromAudioWithWhisper,
+        ),
+        RpMenuItem(
+          icon: Icons.multitrack_audio,
+          text: LocaleKeys.menuRealTimeWhisper.tr,
+          onTap: SubtitleController.to.openRealTimeWhisper,
+        ),
+        RpMenuItem(
+          icon: Icons.cloud_sync,
+          text: LocaleKeys.menuSubtitleProviderApi.tr,
+          onTap: SubtitleController.to.openProviderApiDialog,
+        ),
+        RpMenuItem(
+          icon: Icons.travel_explore,
+          text: LocaleKeys.menuSearchSubtitles.tr,
+          onTap: SubtitleController.to.searchSubtitleProviders,
+        ),
+        RpMenuItem(
+          icon: Icons.manage_search,
+          text: LocaleKeys.menuBrowseSubtitles.tr,
+          onTap: SubtitleController.to.openSubtitleBrowser,
+        ),
+        RpMenuItem(
+          icon: Icons.language,
+          text: LocaleKeys.menuSubtitleLanguageSync.tr,
+          onTap: SubtitleController.to.openLanguageAndSyncSettings,
+        ),
+        RpMenuItem(
+          icon: Icons.view_in_ar,
+          text: LocaleKeys.menuSubtitleFade3D.tr,
+          onTap: SubtitleController.to.openFadeAnd3DSettings,
+        ),
+        RpMenuItem(
+          icon: Icons.tune,
+          text: LocaleKeys.menuSubtitleProcessing.tr,
+          onTap: SubtitleController.to.openProcessingSettings,
+        ),
+        RpMenuItem(
+          icon: Icons.save,
+          text: LocaleKeys.menuSaveSubtitleNextToVideo.tr,
+          onTap: SubtitleController.to.saveCurrentSubtitleNextToVideo,
+        ),
+        RpMenuItem(
+          icon: Icons.download,
+          text: LocaleKeys.menuDownloadSubtitleUrl.tr,
+          onTap: SubtitleController.to.downloadSubtitleFromUrl,
+        ),
+        RpMenuItem(
+          icon: Icons.upload,
+          text: LocaleKeys.menuUploadSubtitle.tr,
+          onTap: SubtitleController.to.openSubtitleUploadWebsite,
+        ),
+        RpMenuItem(
           icon: Icons.remove,
           text: LocaleKeys.menuDisableSubtitle.tr,
           onTap: SubtitleController.to.disableSubtitle,
@@ -205,6 +275,57 @@ List<RpMenuItem> get defaultMenuData {
           text: LocaleKeys.menuSubtitleSettings.tr,
           onTap: () {
             Get.dialog(const SubtitleSettingsModal());
+          },
+        ),
+      ],
+    ),
+
+    /// Video
+    RpMenuItem(
+      text: LocaleKeys.menuVideo.tr,
+      icon: Icons.videocam,
+      subMenuItems: [
+        RpMenuItem(
+          icon: Icons.tune,
+          text: LocaleKeys.menuVideoProcessing.tr,
+          onTap: () {
+            Get.dialog(const VideoProcessingDialog());
+          },
+        ),
+        RpMenuItem(
+          icon: Icons.video_camera_back,
+          text: LocaleKeys.menuVideoCapture.tr,
+          onTap: () {
+            final mediaLocation =
+                VideoAndControlController.to.currentVideoUrl.value;
+            if (mediaLocation.isEmpty) return;
+            Get.dialog(
+              VideoCaptureDialog(
+                mediaLocation: mediaLocation,
+                position:
+                    ControlsController.to.videoPosition.value ?? Duration.zero,
+              ),
+            );
+          },
+        ),
+        RpMenuItem(
+          icon: Icons.view_in_ar,
+          text: LocaleKeys.menuStereo3D.tr,
+          onTap: () {
+            final mediaLocation =
+                VideoAndControlController.to.currentVideoUrl.value;
+            if (mediaLocation.isEmpty) return;
+            Get.dialog(
+              Stereo3DDialog(
+                mediaLocation: mediaLocation,
+                onApply: (profile) async {
+                  await VideoProcessingController.to.setProperty(
+                    'vf',
+                    profile.mpvFilter,
+                  );
+                },
+              ),
+            );
           },
         ),
       ],

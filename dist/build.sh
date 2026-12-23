@@ -29,6 +29,9 @@ function build_deb_package() {
     cp -fr "${CURRENT_DIR}/deb/." "${PACKAGE_DIR}"
     mkdir -p "${PACKAGE_DIR}/usr/bin"
     mkdir -p "${PACKAGE_DIR}/usr/lib/reinplayer"
+    mkdir -p "${PACKAGE_DIR}/usr/lib/reinplayer/tool"
+    cp -f "${PROJECT_DIR}/tool/whisper_transcribe.py" \
+      "${PACKAGE_DIR}/usr/lib/reinplayer/tool/whisper_transcribe.py"
     for library in "${PROJECT_DIR}/build/linux/x64/release/bundle/lib/"*.so; do
       strip "$library"
     done

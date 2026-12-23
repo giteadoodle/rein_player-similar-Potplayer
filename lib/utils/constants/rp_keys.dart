@@ -23,6 +23,20 @@ class RpKeysConstants {
   static const String subtitleOutlineColorKey = "subtitleOutlineColor";
   static const String subtitleOutlineWidthKey = "subtitleOutlineWidth";
   static const String subtitleTextAlignKey = "subtitleTextAlign";
+  static const String subtitleTranslationConfigKey =
+      "subtitleTranslationConfig";
+  static const String subtitlePreferredLanguagesKey =
+      "subtitlePreferredLanguages";
+  static const String subtitleSecondPreferredLanguagesKey =
+      "subtitleSecondPreferredLanguages";
+  static const String subtitlePriorityKey = "subtitlePriority";
+  static const String subtitleSecondTrackEnabledKey =
+      "subtitleSecondTrackEnabled";
+  static const String subtitleSecondTrackPositionKey =
+      "subtitleSecondTrackPosition";
+  static const String subtitleSyncOffsetKey = "subtitleSyncOffset";
+  static const String subtitleProviderApiKey = "subtitleProviderApiKey";
+  static const String subtitleProviderEndpointKey = "subtitleProviderEndpoint";
 
   /// playlist
   static const String playlistTypeStorageKey = "playlistTypeStorageKey";
