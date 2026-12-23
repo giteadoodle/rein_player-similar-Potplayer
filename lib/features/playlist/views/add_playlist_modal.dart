@@ -218,7 +218,7 @@ class _LocalFolderFields extends StatelessWidget {
         Obx(
           () => SwitchListTile(
             value: PlaylistController.to.rememberPlaybackPositions.value,
-            activeColor: RpColors.accent,
+            activeThumbColor: RpColors.accent,
             title: const Text(
               'Remember playback positions within playlist',
               style: TextStyle(color: RpColors.white),
@@ -250,7 +250,7 @@ class _RemoteFields extends StatelessWidget {
               ],
               onChanged: (value) {
                 if (value != null) {
-                  PlaylistController.to.remoteProtocol.value = value;
+                  PlaylistController.to.setRemoteProtocol(value);
                 }
               },
             ),
@@ -260,6 +260,12 @@ class _RemoteFields extends StatelessWidget {
               decoration: const InputDecoration(
                 labelText: 'Host / Root path',
               ),
+            ),
+            TextField(
+              controller: PlaylistController.to.remotePortController,
+              keyboardType: TextInputType.number,
+              style: const TextStyle(color: RpColors.white),
+              decoration: const InputDecoration(labelText: 'Port'),
             ),
             TextField(
               controller: PlaylistController.to.remoteUsernameController,
@@ -274,24 +280,25 @@ class _RemoteFields extends StatelessWidget {
             ),
             SwitchListTile(
               value: PlaylistController.to.remoteUseSsl.value,
-              activeColor: RpColors.accent,
+              activeThumbColor: RpColors.accent,
               title: const Text(
                 'SSL',
                 style: TextStyle(color: RpColors.white),
               ),
               onChanged: (value) =>
-                  PlaylistController.to.remoteUseSsl.value = value,
+                  PlaylistController.to.setRemoteSsl(value),
             ),
-            SwitchListTile(
-              value: PlaylistController.to.remotePassive.value,
-              activeColor: RpColors.accent,
-              title: const Text(
-                'Passive',
-                style: TextStyle(color: RpColors.white),
+            if (PlaylistController.to.remoteProtocol.value == 'ftp')
+              SwitchListTile(
+                value: PlaylistController.to.remotePassive.value,
+                activeThumbColor: RpColors.accent,
+                title: const Text(
+                  'Passive',
+                  style: TextStyle(color: RpColors.white),
+                ),
+                onChanged: (value) =>
+                    PlaylistController.to.remotePassive.value = value,
               ),
-              onChanged: (value) =>
-                  PlaylistController.to.remotePassive.value = value,
-            ),
           ],
         ));
   }

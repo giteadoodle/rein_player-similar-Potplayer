@@ -2,8 +2,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
-import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/core/remote_backend.dart';
+import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/features/playlist/controller/album_controller.dart';
 import 'package:rein_player/features/playlist/models/album.dart';
 import 'package:rein_player/utils/constants/rp_sizes.dart';
@@ -37,6 +37,7 @@ class PlaylistController extends GetxController {
       ExternalSourceMode.fileSelection.obs;
   final RxString externalSource = ''.obs;
   final remoteHostController = TextEditingController();
+  final remotePortController = TextEditingController(text: '21');
   final remoteUsernameController = TextEditingController();
   final remotePasswordController = TextEditingController();
   final externalSourceController = TextEditingController();
@@ -107,6 +108,22 @@ class PlaylistController extends GetxController {
     selectedFolderPath.value = folderPath ?? "";
   }
 
+  void setRemoteProtocol(String protocol) {
+    remoteProtocol.value = protocol;
+    remotePort.value = protocol == 'ftp'
+        ? (remoteUseSsl.value ? 990 : 21)
+        : (remoteUseSsl.value ? 443 : 80);
+    remotePortController.text = remotePort.value.toString();
+  }
+
+  void setRemoteSsl(bool enabled) {
+    remoteUseSsl.value = enabled;
+    remotePort.value = remoteProtocol.value == 'ftp'
+        ? (enabled ? 990 : 21)
+        : (enabled ? 443 : 80);
+    remotePortController.text = remotePort.value.toString();
+  }
+
   Future<void> createAlbum({
     required String name,
     required AlbumType type,
@@ -135,6 +152,29 @@ class PlaylistController extends GetxController {
       return;
     }
 
+    if (type == AlbumType.remoteFileNavigator) {
+      remotePort.value = int.tryParse(remotePortController.text.trim()) ?? 0;
+      if (remotePassword.value.isNotEmpty && remoteUsername.value.isEmpty) {
+        RpSnackbar.error(
+          message: 'A username is required when a remote password is set.',
+        );
+        return;
+      }
+      try {
+        RemoteBackend.buildRootUri(Album(
+          name: name.trim(),
+          location: '',
+          remoteProtocol: remoteProtocol.value,
+          remoteHost: remoteHost.value,
+          remotePort: remotePort.value,
+          remoteUseSsl: remoteUseSsl.value,
+        ));
+      } on FormatException catch (error) {
+        RpSnackbar.error(message: error.message);
+        return;
+      }
+    }
+
     if (type == AlbumType.externalPlaylist &&
         externalSourceMode.value != ExternalSourceMode.playedItems &&
         externalSourceMode.value != ExternalSourceMode.bookmarkedItems &&
@@ -143,15 +183,29 @@ class PlaylistController extends GetxController {
       return;
     }
 
+    if (type == AlbumType.externalPlaylist &&
+        externalSourceMode.value == ExternalSourceMode.addressInput) {
+      final uri = Uri.tryParse(externalSource.value);
+      if (uri == null ||
+          !{'http', 'https'}.contains(uri.scheme) ||
+          uri.host.isEmpty) {
+        RpSnackbar.error(
+            message: 'Playlist address must use HTTP or HTTPS.');
+        return;
+      }
+    }
+
     final albumId = type == AlbumType.remoteFileNavigator
         ? 'remote-${DateTime.now().microsecondsSinceEpoch}'
         : '';
     if (type == AlbumType.remoteFileNavigator &&
         remotePassword.value.isNotEmpty) {
-      await RemoteBackend().storePassword(
-        albumId,
-        remotePassword.value,
-      );
+      try {
+        await RemoteBackend().storePassword(albumId, remotePassword.value);
+      } catch (error) {
+        RpSnackbar.error(message: error.toString());
+        return;
+      }
     }
 
     final album = Album(
@@ -166,7 +220,7 @@ class PlaylistController extends GetxController {
       remoteHost: remoteHost.value,
       remotePort: remotePort.value,
       remoteUsername: remoteUsername.value,
-      remoteKeyringAccount: albumId,
+      remoteKeyringAccount: remotePassword.value.isEmpty ? '' : albumId,
       remoteUseSsl: remoteUseSsl.value,
       remotePassive: remotePassive.value,
       externalSource: externalSource.value,
@@ -225,6 +279,7 @@ class PlaylistController extends GetxController {
     remoteProtocol.value = 'ftp';
     remoteHost.value = '';
     remotePort.value = 21;
+    remotePortController.text = '21';
     remoteUsername.value = '';
     remotePassword.value = '';
     remoteUseSsl.value = false;
@@ -246,6 +301,7 @@ class PlaylistController extends GetxController {
     remoteUsernameController.dispose();
     remotePasswordController.dispose();
     externalSourceController.dispose();
+    remotePortController.dispose();
     super.onClose();
   }
 }

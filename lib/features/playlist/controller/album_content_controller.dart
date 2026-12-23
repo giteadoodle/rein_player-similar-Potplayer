@@ -82,7 +82,14 @@ class AlbumContentController extends GetxController {
     if (_navigationStack.length > 1) {
       _navigationStack.removeLast();
       canNavigateBack.value = canNavigationStackBack();
-      loadDirectory(_navigationStack.last, navDirection: "up");
+      if (RemotePlaylistController.to.currentAlbum != null) {
+        RemotePlaylistController.to.loadRemoteDirectory(
+          _navigationStack.last,
+          pushStack: false,
+        );
+      } else {
+        loadDirectory(_navigationStack.last, navDirection: "up");
+      }
     }
   }
 
@@ -100,8 +107,21 @@ class AlbumContentController extends GetxController {
   }
 
   bool isMediaFile(String filePath) {
-    final extension = path.extension(filePath).toLowerCase().trim();
-    return RpFileExtensions.mediaFileExtensions.contains(extension);
+    final uri = Uri.tryParse(filePath);
+    final extension =
+        path.extension(uri?.path ?? filePath).toLowerCase().trim();
+    if (RpFileExtensions.mediaFileExtensions.contains(extension)) return true;
+    return uri != null &&
+        uri.hasAuthority &&
+        {
+          'http',
+          'https',
+          'ftp',
+          'ftps',
+          'rtsp',
+          'rtmp',
+          'mms',
+        }.contains(uri.scheme);
   }
 
   void handleItemOnTap(PlaylistItem media) async {
@@ -113,7 +133,7 @@ class AlbumContentController extends GetxController {
     }
 
     if (isReadOnly.value) {
-      if (RemotePlaylistController.to.currentAlbum != null) {
+      if (RemotePlaylistController.to.canOpenRemoteItem(media.location)) {
         await RemotePlaylistController.to.openRemoteItem(media);
       } else {
         await VideoAndControlController.to
@@ -204,13 +224,17 @@ class AlbumContentController extends GetxController {
     if (currentVideoIndex == -1 || currentContent.isEmpty) return;
     if (currentVideoIndex + 1 == currentContent.length) return;
     final media = currentContent[currentVideoIndex + 1];
+    if (RemotePlaylistController.to.canOpenRemoteItem(media.location)) {
+      await RemotePlaylistController.to.openRemoteItem(media);
+      return;
+    }
     await VideoAndControlController.to
         .loadVideoFromUrl(media.toVideoOrAudioItem());
     AlbumController.to.updateAlbumCurrentItemToPlay(media.location);
     await AlbumController.to.dumpAllAlbumsToStorage();
   }
 
-  void goPreviousItemInPlaylist() async {
+  Future<void> goPreviousItemInPlaylist() async {
     final currentVideoIndex = getIndexOfCurrentItemInPlaylist();
     if (currentVideoIndex == -1 ||
         currentContent.isEmpty ||
@@ -218,7 +242,12 @@ class AlbumContentController extends GetxController {
       return;
     }
     final media = currentContent[currentVideoIndex - 1];
-    VideoAndControlController.to.loadVideoFromUrl(media.toVideoOrAudioItem());
+    if (RemotePlaylistController.to.canOpenRemoteItem(media.location)) {
+      await RemotePlaylistController.to.openRemoteItem(media);
+      return;
+    }
+    await VideoAndControlController.to
+        .loadVideoFromUrl(media.toVideoOrAudioItem());
     AlbumController.to.updateAlbumCurrentItemToPlay(media.location);
     await AlbumController.to.dumpAllAlbumsToStorage();
   }
@@ -327,12 +356,20 @@ class AlbumContentController extends GetxController {
 
   Future<void> playItem(PlaylistItem item) async {
     if (item.isDirectory) {
-      loadDirectory(item.location);
+      if (RemotePlaylistController.to.canOpenRemoteItem(item.location)) {
+        await RemotePlaylistController.to.loadRemoteDirectory(item.location);
+      } else {
+        await loadDirectory(item.location);
+      }
     } else if (isMediaFile(item.location)) {
-      AlbumController.to.updateAlbumCurrentItemToPlay(item.location);
-      await AlbumController.to.dumpAllAlbumsToStorage();
-      await VideoAndControlController.to
-          .loadVideoFromUrl(item.toVideoOrAudioItem());
+      if (RemotePlaylistController.to.canOpenRemoteItem(item.location)) {
+        await RemotePlaylistController.to.openRemoteItem(item);
+      } else {
+        AlbumController.to.updateAlbumCurrentItemToPlay(item.location);
+        await AlbumController.to.dumpAllAlbumsToStorage();
+        await VideoAndControlController.to
+            .loadVideoFromUrl(item.toVideoOrAudioItem());
+      }
     }
   }
 

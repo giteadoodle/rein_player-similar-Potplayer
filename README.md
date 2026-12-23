@@ -147,6 +147,10 @@ This release brings powerful new features and significant improvements:
   - Add current media item to favorites
   - Add current folder to favorites
   - Rename or remove saved favorites
+  - Browse FTP, WebDAV, and HTTP folders; remote media is downloaded to a temporary file before playback
+  - Load read-only M3U/M3U8/PLS playlists from a local file or HTTP(S) address
+  - Create read-only playlists from played items or videos with saved bookmarks
+  - Remote passwords are stored in the Linux Secret Service keyring
 - Playlist panel with folder highlighting for current video path
 - Right-click context menu with quick access to settings and features
 - Settings menu with customizable preferences
@@ -186,7 +190,11 @@ sudo apt install \
   vlc \
   xdg-user-dirs \
   xdg-desktop-portal \
-  xdg-desktop-portal-gtk
+  xdg-desktop-portal-gtk \
+  libcurl4 \
+  libsecret-1-0 \
+  curl \
+  libsecret-tools
 ```
 
 Build-only packages:
@@ -198,10 +206,18 @@ sudo apt install \
   libmpv-dev \
   libgstreamer1.0-dev \
   libgstreamer-plugins-base1.0-dev \
-  libvlc-dev
+  libvlc-dev \
+  libcurl4-openssl-dev \
+  libsecret-1-dev
 ```
 
 ---
+
+Remote album runtime dependencies are `curl` (FTP/HTTP/WebDAV operations) and
+`libsecret-tools` (`secret-tool` for Secret Service keyring access). The
+`xml` Dart package parses WebDAV responses and is resolved by `flutter pub get`;
+it has no separate apt package. Password-backed remote albums require an active
+desktop Secret Service provider.
 
 ### 🎵 Audio & Subtitles
 

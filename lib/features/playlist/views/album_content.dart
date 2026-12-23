@@ -71,6 +71,7 @@ class RpAlbumItems extends StatelessWidget {
   const RpAlbumItems({super.key});
 
   ContextMenu _createItemContextMenu(PlaylistItem media, BuildContext context) {
+    final isReadOnly = AlbumContentController.to.isReadOnly.value;
     return ContextMenu(
       entries: <ContextMenuEntry>[
         MenuItem(
@@ -81,15 +82,16 @@ class RpAlbumItems extends StatelessWidget {
           },
         ),
         const MenuDivider(),
-        MenuItem(
-          label: RpDeviceUtils.isMacOS()
-              ? LocaleKeys.albumShowInFinder.tr
-              : LocaleKeys.albumShowInExplorer.tr,
-          icon: Icons.folder_open,
-          onSelected: () {
-            AlbumContentController.to.showInFileExplorer(media.location);
-          },
-        ),
+        if (!isReadOnly)
+          MenuItem(
+            label: RpDeviceUtils.isMacOS()
+                ? LocaleKeys.albumShowInFinder.tr
+                : LocaleKeys.albumShowInExplorer.tr,
+            icon: Icons.folder_open,
+            onSelected: () {
+              AlbumContentController.to.showInFileExplorer(media.location);
+            },
+          ),
         MenuItem(
           label: LocaleKeys.albumCopyFilePath.tr,
           icon: Icons.copy,
@@ -98,63 +100,61 @@ class RpAlbumItems extends StatelessWidget {
             RpSnackbar.copied(item: LocaleKeys.albumFilePath.tr);
           },
         ),
-        MenuItem(
-          label: LocaleKeys.albumFileProperties.tr,
-          icon: Icons.info_outline,
-          onSelected: () async {
-            await _showFileProperties(context, media);
-          },
-        ),
-        const MenuDivider(),
-        MenuItem(
-          label: LocaleKeys.albumRemoveFromPlaylist.tr,
-          icon: Icons.playlist_remove,
-          onSelected: () {
-            AlbumContentController.to.removeItemFromPlaylist(media);
-          },
-        ),
-        MenuItem(
-          label: LocaleKeys.albumDeleteFromDisk.tr,
-          icon: Icons.delete_forever,
-          onSelected: () async {
-            // Show confirmation dialog
-            final confirmed = await RpDialog.showConfirmation(
-              context: context,
-              title: LocaleKeys.dialogDeleteFileTitle.tr,
-              message: LocaleKeys.dialogDeleteFileMessage.trArgsFmt([media.name]),
-              confirmText: LocaleKeys.delete.tr,
-              confirmColor: Colors.red,
-              titleIcon: const Icon(Icons.delete_forever, color: Colors.red),
-            );
+        if (!isReadOnly)
+          MenuItem(
+            label: LocaleKeys.albumFileProperties.tr,
+            icon: Icons.info_outline,
+            onSelected: () async {
+              await _showFileProperties(context, media);
+            },
+          ),
+        if (!isReadOnly) ...[
+          const MenuDivider(),
+          MenuItem(
+            label: LocaleKeys.albumRemoveFromPlaylist.tr,
+            icon: Icons.playlist_remove,
+            onSelected: () {
+              AlbumContentController.to.removeItemFromPlaylist(media);
+            },
+          ),
+          MenuItem(
+            label: LocaleKeys.albumDeleteFromDisk.tr,
+            icon: Icons.delete_forever,
+            onSelected: () async {
+              final confirmed = await RpDialog.showConfirmation(
+                context: context,
+                title: LocaleKeys.dialogDeleteFileTitle.tr,
+                message:
+                    LocaleKeys.dialogDeleteFileMessage.trArgsFmt([media.name]),
+                confirmText: LocaleKeys.delete.tr,
+                confirmColor: Colors.red,
+                titleIcon: const Icon(Icons.delete_forever, color: Colors.red),
+              );
 
-            if (confirmed == true) {
-              final currentVideo =
-                  VideoAndControlController.to.currentVideo.value;
-              final isCurrentlyPlaying =
-                  currentVideo?.location == media.location;
+              if (confirmed == true) {
+                final currentVideo =
+                    VideoAndControlController.to.currentVideo.value;
+                final isCurrentlyPlaying =
+                    currentVideo?.location == media.location;
 
-              bool success;
-              if (isCurrentlyPlaying) {
-                success =
-                    await AlbumContentController.to.deleteCurrentItemAndSkip();
-              } else {
-                success =
-                    await AlbumContentController.to.deleteItemFromDisk(media);
+                final success = isCurrentlyPlaying
+                    ? await AlbumContentController.to.deleteCurrentItemAndSkip()
+                    : await AlbumContentController.to.deleteItemFromDisk(media);
+
+                if (!success) {
+                  RpSnackbar.error(message: LocaleKeys.snackFailedDeleteFile.tr);
+                } else {
+                  RpSnackbar.success(
+                    title: LocaleKeys.snackDeleted.tr,
+                    message: isCurrentlyPlaying
+                        ? LocaleKeys.snackDeletedAndSkipped.tr
+                        : LocaleKeys.snackDeletedSuccessfully.tr,
+                  );
+                }
               }
-
-              if (!success) {
-                RpSnackbar.error(message: LocaleKeys.snackFailedDeleteFile.tr);
-              } else {
-                RpSnackbar.success(
-                  title: LocaleKeys.snackDeleted.tr,
-                  message: isCurrentlyPlaying
-                      ? LocaleKeys.snackDeletedAndSkipped.tr
-                      : LocaleKeys.snackDeletedSuccessfully.tr,
-                );
-              }
-            }
-          },
-        ),
+            },
+          ),
+        ],
       ],
       boxDecoration: BoxDecoration(
         color: RpColors.gray_900,

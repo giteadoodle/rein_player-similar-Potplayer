@@ -153,10 +153,13 @@ class VideoAndControlController extends GetxController {
     final playbackBackend = SettingsController.to.settings.playbackBackend;
     await NativePlaybackBackendController.to.setBackend(playbackBackend);
     if (playbackBackend == PlaybackBackendKind.mpv) {
-      await videoPlayerController.player.open(Media(media.location));
+      await videoPlayerController.player
+          .open(Media(media.playbackLocation ?? media.location));
     } else {
-      await NativePlaybackBackendController.to.open(media.location);
+      await NativePlaybackBackendController.to
+          .open(media.playbackLocation ?? media.location);
     }
+    await _recordPlayedMedia(media);
     await VolumeController.to.ensureVolume();
 
     // Restore saved position (wait a bit for player to be ready)
@@ -192,6 +195,23 @@ class VideoAndControlController extends GetxController {
 
     // Start saving position periodically
     _startPositionSaver();
+  }
+
+  Future<void> _recordPlayedMedia(VideoOrAudioItem media) async {
+    final played =
+        storage.readData<List>(RpKeysConstants.playedMediaKey) ?? [];
+    final entries = played.whereType<Map>().where(
+      (entry) => entry['location'] != media.location,
+    );
+    final updated = [
+      {
+        'name': media.name,
+        'location': media.location,
+        'lastPlayed': DateTime.now().toIso8601String(),
+      },
+      ...entries,
+    ].take(500).toList();
+    await storage.saveData(RpKeysConstants.playedMediaKey, updated);
   }
 
   void addMediaStreamsForInfo() {

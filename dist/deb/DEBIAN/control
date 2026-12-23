@@ -9,5 +9,6 @@ Depends: libgtk-3-0, libmpv2, libgstreamer1.0-0,
  libgstreamer-plugins-base1.0-0, gstreamer1.0-plugins-base,
  gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad,
  gstreamer1.0-plugins-ugly, gstreamer1.0-libav, libvlc5, vlc,
- xdg-user-dirs, xdg-desktop-portal, xdg-desktop-portal-gtk
+ xdg-user-dirs, xdg-desktop-portal, xdg-desktop-portal-gtk,
+ libcurl4, libsecret-1-0, curl, libsecret-tools
 Description: Rein Player is a lightweight, fast, and intuitive video player for Linux

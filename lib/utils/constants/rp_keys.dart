@@ -76,6 +76,7 @@ class RpKeysConstants {
 
   /// video bookmarks
   static const String videoBookmarksKey = "videoBookmarksKey";
+  static const String playedMediaKey = "playedMediaKey";
 
   /// A-B loop segments
   static const String abLoopSegmentsKey = "abLoopSegmentsKey";

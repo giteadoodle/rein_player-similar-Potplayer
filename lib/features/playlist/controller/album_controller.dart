@@ -1,10 +1,12 @@
 import 'package:get/get.dart';
 import 'package:path/path.dart' as path;
+import 'package:rein_player/common/widgets/rp_snackbar.dart';
+import 'package:rein_player/core/remote_backend.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/features/playback/models/video_audio_item.dart';
-import 'package:rein_player/features/playlist/models/playlist_item.dart';
 import 'package:rein_player/features/playlist/controller/remote_playlist_controller.dart';
 import 'package:rein_player/features/playlist/controller/external_playlist_controller.dart';
+import 'package:rein_player/features/playlist/models/playlist_item.dart';
 import 'package:rein_player/utils/constants/rp_keys.dart';
 import 'package:rein_player/utils/constants/rp_text.dart';
 import 'package:rein_player/utils/helpers/media_helper.dart';
@@ -31,6 +33,7 @@ class AlbumController extends GetxController {
   }
 
   Future<void> updateSelectedAlbumIndex(int index) async {
+    if (index < 0 || index >= albums.length) return;
     if (index == selectedAlbumIndex.value &&
         AlbumContentController.to.currentContent.isNotEmpty) {
       return;
@@ -39,6 +42,8 @@ class AlbumController extends GetxController {
     AlbumContentController.to.clearNavigationStack();
     selectedAlbumIndex.value = index;
     AlbumContentController.to.currentContent.value = [];
+    RemotePlaylistController.to.currentAlbum = null;
+    ExternalPlaylistController.to.currentAlbum = null;
     if (index == 0) {
       await loadDefaultAlbumPlaylistContent();
     } else if (albums[index].type == AlbumType.remoteFileNavigator) {
@@ -223,38 +228,40 @@ class AlbumController extends GetxController {
     await AlbumContentController.to.loadDirectory(defaultAlbum.location);
   }
 
-  void removeAlbumFromList(Album albumToRemove) async {
+  Future<void> removeAlbumFromList(Album albumToRemove) async {
+    if (albumToRemove.id == RpKeysConstants.defaultAlbumKey) return;
     final albumIndex =
-        albums.indexWhere((album) => album.location == albumToRemove.location);
+        albums.indexWhere((album) => album.id == albumToRemove.id);
     if (albumIndex == -1) return;
 
-    final filteredAlbums = albums
-        .where((album) =>
-            album.id == RpKeysConstants.defaultAlbumKey ||
-            album.location != albumToRemove.location)
-        .toList();
-
-    if (albumIndex == selectedAlbumIndex.value || filteredAlbums.length == 1) {
-      await updateSelectedAlbumIndex(0);
-    } else {
-      await updateSelectedAlbumIndex(selectedAlbumIndex.value - 1);
+    if (albumToRemove.type == AlbumType.remoteFileNavigator &&
+        albumToRemove.remoteKeyringAccount.isNotEmpty) {
+      try {
+        await RemoteBackend().deletePassword(
+          albumToRemove.remoteKeyringAccount,
+        );
+      } catch (error) {
+        RpSnackbar.error(message: error.toString());
+        return;
+      }
     }
-    albums(filteredAlbums);
 
-    await storage.removeData(RpKeysConstants.allAlbumsKey);
+    final previousSelectedIndex = selectedAlbumIndex.value;
+    albums.removeAt(albumIndex);
+    final nextSelectedIndex = albumIndex == previousSelectedIndex
+        ? 0
+        : (albumIndex < previousSelectedIndex
+            ? previousSelectedIndex - 1
+            : previousSelectedIndex);
+    AlbumContentController.to.currentContent.clear();
+    await updateSelectedAlbumIndex(nextSelectedIndex);
     await dumpAllAlbumsToStorage();
   }
 
   void updateAlbumCurrentItemToPlay(String currentMediaUrl) {
-    final currentAlbum = albums[selectedAlbumIndex.value];
-    currentAlbum.currentItemToPlay = currentMediaUrl;
-
-    albums.value = albums.map((album) {
-      if (album.location == currentAlbum.location) {
-        album.currentItemToPlay = currentMediaUrl;
-        return album;
-      }
-      return album;
-    }).toList();
+    final index = selectedAlbumIndex.value;
+    if (index < 0 || index >= albums.length) return;
+    albums[index].currentItemToPlay = currentMediaUrl;
+    albums.refresh();
   }
 }
