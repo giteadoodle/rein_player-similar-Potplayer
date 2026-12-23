@@ -1,22 +1,15 @@
 import 'dart:async';
 import 'package:get/get.dart';
+import 'package:rein_player/core/playback_backend.dart';
+import 'package:rein_player/features/playback/controller/native_playback_backend_controller.dart';
+import 'package:rein_player/features/settings/controller/settings_controller.dart';
 import 'package:rein_player/core/video_player.dart';
 
 class PlaybackSpeedController extends GetxController {
   static PlaybackSpeedController get to => Get.find();
 
-  final List<double> speedOptions = [
-    0.25,
-    0.5,
-    0.75,
-    1.0,
-    1.25,
-    1.5,
-    1.75,
-    2.0
-  ];
-
-  final RxInt currentSpeedIndex = 3.obs;
+  static const double minimumSpeed = 0.25;
+  static const double maximumSpeed = 4.0;
 
   final Rx<double> currentSpeed = 1.0.obs;
 
@@ -24,23 +17,31 @@ class PlaybackSpeedController extends GetxController {
 
   Timer? _overlayTimer;
 
+  @override
+  void onInit() {
+    super.onInit();
+    final settings = SettingsController.to.settings;
+    currentSpeed.value =
+        settings.keepPlaybackSpeedChanges ? settings.playbackSpeed : 1.0;
+  }
+
   void increaseSpeed() {
-    if (currentSpeedIndex.value < speedOptions.length - 1) {
-      currentSpeedIndex.value++;
-      updateSpeed(speedOptions[currentSpeedIndex.value]);
-    }
+    updateSpeed(
+        currentSpeed.value + SettingsController.to.settings.playbackSpeedStep);
   }
 
   void decreaseSpeed() {
-    if (currentSpeedIndex.value > 0) {
-      currentSpeedIndex.value--;
-      updateSpeed(speedOptions[currentSpeedIndex.value]);
-    }
+    updateSpeed(
+        currentSpeed.value - SettingsController.to.settings.playbackSpeedStep);
   }
 
   void updateSpeed(double speed) {
-    currentSpeed.value = speed;
-    VideoPlayer.getInstance.player.setRate(speed);
+    final normalizedSpeed = ((speed * 100).round() / 100)
+        .clamp(minimumSpeed, maximumSpeed)
+        .toDouble();
+    currentSpeed.value = normalizedSpeed;
+    unawaited(SettingsController.to.updatePlaybackSpeed(normalizedSpeed));
+    unawaited(applyCurrentSpeed());
 
     showOverlay.value = true;
 
@@ -50,5 +51,21 @@ class PlaybackSpeedController extends GetxController {
     });
   }
 
+  Future<void> applyCurrentSpeed() async {
+    if (SettingsController.to.settings.playbackBackend ==
+        PlaybackBackendKind.mpv) {
+      await VideoPlayer.getInstance.player.setRate(currentSpeed.value);
+    } else {
+      if (!NativePlaybackBackendController.to.hasOpenedMedia) return;
+      await NativePlaybackBackendController.to.setRate(currentSpeed.value);
+    }
+  }
+
   String get speedText => '${currentSpeed.value}x';
+
+  @override
+  void onClose() {
+    _overlayTimer?.cancel();
+    super.onClose();
+  }
 }

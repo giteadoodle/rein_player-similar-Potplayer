@@ -42,6 +42,45 @@ class DeTranslations {
     LocaleKeys.menuPlayback: 'Wiedergabe',
     LocaleKeys.menuPreviousItem: 'Vorheriges Element',
     LocaleKeys.menuNextItem: 'Nächstes Element',
+    LocaleKeys.menuChapterBookmark: 'Kapitel/Lesezeichen',
+    LocaleKeys.menuPreviousChapter: 'Vorheriges Kapitel',
+    LocaleKeys.menuNextChapter: 'Nächstes Kapitel',
+    LocaleKeys.menuJumpToTime: 'Zu Zeit springen...',
+    LocaleKeys.menuJumpToStart: 'Anfang',
+    LocaleKeys.menuJumpToMiddle: 'Mitte',
+    LocaleKeys.menuJumpNearEnd: '30 Sekunden vor Ende',
+    LocaleKeys.menuSpeedDown: 'Geschwindigkeit verringern',
+    LocaleKeys.menuSpeedUp: 'Geschwindigkeit erhöhen',
+    LocaleKeys.menuSpeed: 'Geschwindigkeit',
+    LocaleKeys.menuNormalSpeed: 'Normale Geschwindigkeit (1,0x)',
+    LocaleKeys.menuRepeatPlayback: 'Wiedergabe wiederholen',
+    LocaleKeys.menuRepeatDisabled: 'Wiederholung deaktivieren',
+    LocaleKeys.menuRepeatPlaylist: 'Wiedergabeliste wiederholen',
+    LocaleKeys.menuRepeatItem: 'Aktuelles Element wiederholen',
+    LocaleKeys.menuShufflePlayback: 'Zufällige Wiedergabe verwenden',
+    LocaleKeys.menuPlaybackSettings: 'Wiedergabeeinstellungen...',
+    LocaleKeys.menuPlaybackSpeedStep: 'Geschwindigkeitsschritt',
+    LocaleKeys.menuKeepPlaybackSpeedChanges:
+        'Geschwindigkeitsänderungen beibehalten',
+    LocaleKeys.menuShowThumbnailPreview: 'Vorschaubild beim Suchen anzeigen',
+    LocaleKeys.menuShowSeekTime: 'Suchzeit anzeigen',
+    LocaleKeys.menuShowBookmarkMarkers: 'Lesezeichenmarkierungen anzeigen',
+    LocaleKeys.menuPauseWhenSeeking: 'Beim Suchen mit der Maus pausieren',
+    LocaleKeys.menuHideCursorFullscreen: 'Mauszeiger im Vollbild ausblenden',
+    LocaleKeys.playbackUnavailableFeatures:
+        'Nicht verfügbare Wiedergabefunktionen',
+    LocaleKeys.playbackUnavailableFeaturesInfo:
+        'Ausgewähltes Backend: %s. Diese Funktionen sind in diesem Build nicht verfügbar.',
+    LocaleKeys.playbackChapterNavigationUnavailable:
+        'Kapitel/Szenen: Kapitelinformationen werden nicht von jedem Backend bereitgestellt.',
+    LocaleKeys.playbackSeamlessUnavailable:
+        'Nahtlose Wiedergabe: Die gemeinsame Backend-API kann den nächsten Titel nicht vorladen.',
+    LocaleKeys.playbackTimeStretchUnavailable:
+        'Audio-Zeitdehnung: Die Algorithmusauswahl ist backendabhängig.',
+    LocaleKeys.playbackScreenSaverUnavailable:
+        'Bildschirmsperre verhindern: Die Unterstützung hängt von der Linux-Sitzung ab.',
+    LocaleKeys.playbackWindowControlsUnavailable:
+        'Fensterposition/Prozesspriorität: Wird vom Desktop gesteuert oder eingeschränkt.',
     LocaleKeys.menuWindowSize: 'Fenstergröße',
     LocaleKeys.menuMinimize: 'Minimieren',
     LocaleKeys.menuMaximizeRestore: 'Maximieren/Wiederherstellen',
@@ -52,7 +91,12 @@ class DeTranslations {
     LocaleKeys.menuSubtitles: 'Untertitel',
     LocaleKeys.menuAddSubtitle: 'Untertitel hinzufügen',
     LocaleKeys.menuDisableSubtitle: 'Untertitel deaktivieren',
+    LocaleKeys.menuShowHideSubtitles: 'Untertitel ein-/ausblenden',
+    LocaleKeys.menuSubtitleSync: 'Untertitelsynchronisierung anpassen',
     LocaleKeys.menuSubtitleSettings: 'Untertiteleinstellungen',
+    LocaleKeys.menuSaveSubtitleAsVideo: 'Untertitel mit Videonamen speichern',
+    LocaleKeys.menuSaveSubtitleAs: 'Untertitel speichern unter...',
+    LocaleKeys.menuSubtitleLimits: 'Verfügbarkeit von Untertitelfunktionen',
     LocaleKeys.menuAudio: 'Audio',
     LocaleKeys.menuPreferences: 'Einstellungen',
     LocaleKeys.menuKeyboardBindings: 'Tastenkombinationen',
@@ -104,8 +148,16 @@ class DeTranslations {
     LocaleKeys.dialogClearAllSegmentsMessage:
         'Dadurch werden alle A-B-Schleifensegmente für dieses Video entfernt. Diese Aktion kann nicht rückgängig gemacht werden.',
     LocaleKeys.dialogDeleteFileTitle: 'Datei löschen',
+    LocaleKeys.dialogMoveToTrashTitle: 'In den Papierkorb verschieben',
+    LocaleKeys.dialogMoveToTrashMessage:
+        '"%s" in den Papierkorb verschieben? Die Datei kann dort wiederhergestellt werden.',
     LocaleKeys.dialogDeleteFileMessage:
         'Möchten Sie „%s" wirklich dauerhaft von der Festplatte löschen?',
+    LocaleKeys.dialogJumpToTimeTitle: 'Zu Zeit springen',
+    LocaleKeys.dialogJumpToTimeHint:
+        'Sekunden, MM:SS oder HH:MM:SS.mmm eingeben',
+    LocaleKeys.dialogInvalidJumpTime:
+        'Geben Sie eine gültige Zeit innerhalb der Mediendauer ein',
 
     // Benachrichtigungen
     LocaleKeys.snackPlaylistShuffled: 'Wiedergabeliste gemischt',
@@ -199,6 +251,12 @@ class DeTranslations {
     LocaleKeys.snackDeletedAndSkipped:
         'Datei gelöscht und zum nächsten übersprungen',
     LocaleKeys.snackDeletedSuccessfully: 'Datei erfolgreich gelöscht',
+    LocaleKeys.snackFailedMoveToTrash:
+        'Datei konnte nicht in den Papierkorb verschoben werden',
+    LocaleKeys.snackNoChapters: 'Für diesen Titel sind keine Kapitel verfügbar',
+    LocaleKeys.snackMovedToTrash: 'Datei in den Papierkorb verschoben',
+    LocaleKeys.snackMovedToTrashAndSkipped:
+        'Datei in den Papierkorb verschoben und zum nächsten Titel gewechselt',
     LocaleKeys.snackKeyBindingUpdated: 'Tastenzuordnung aktualisiert',
     LocaleKeys.snackSwappedKeys: 'Tasten für „%1\$s" und „%2\$s" getauscht',
     LocaleKeys.snackKeyAssignedTo: '%1\$s ist jetzt %2\$s zugewiesen',
@@ -252,6 +310,24 @@ class DeTranslations {
     LocaleKeys.subtitleSelectColor: 'Farbe auswählen',
     LocaleKeys.subtitleSelectColorShade: 'Farbton auswählen',
     LocaleKeys.subtitleDone: 'Fertig',
+    LocaleKeys.subtitleSyncTitle: 'Untertitelsynchronisierung',
+    LocaleKeys.subtitleSyncCurrent: 'Verzögerung: %1\$s s',
+    LocaleKeys.subtitleSyncReset: 'Zurücksetzen',
+    LocaleKeys.subtitleBackendUnavailable:
+        'Untertitelspuren sind derzeit nur mit dem mpv-Backend verfügbar. GStreamer und VLC stellen der App keine Untertitelspuren bereit.',
+    LocaleKeys.subtitleUnsupportedFeatures:
+        'Nicht implementiert: Online-Suche/-Download, Online-Übersetzung, Whisper-Spracherkennung, 3D/TV-Out/VMR/EVR-Ausgabe und erweiterte Untertitelverarbeitung.',
+    LocaleKeys.subtitleMissingFile:
+        'Die gespeicherte Untertiteldatei existiert nicht mehr.',
+    LocaleKeys.subtitleFilePathUnavailable:
+        'Die ausgewählte Untertiteldatei hat keinen lesbaren lokalen Pfad.',
+    LocaleKeys.subtitleLocalVideoRequired:
+        'Zum Speichern mit dem Videonamen ist eine lokale Videodatei erforderlich.',
+    LocaleKeys.subtitleNoFileToSave:
+        'Laden Sie zuerst eine externe Untertiteldatei.',
+    LocaleKeys.subtitleSaved: 'Untertitel gespeichert',
+    LocaleKeys.subtitleSavedMsg:
+        'Die Untertiteldatei wurde erfolgreich gespeichert.',
 
     // Tastaturbelegung
     LocaleKeys.keyboardLoading: 'Tastatureinstellungen werden geladen...',
@@ -285,6 +361,7 @@ class DeTranslations {
     LocaleKeys.kbdToggleKeyboardBindings: 'Tastaturbelegung umschalten',
     LocaleKeys.kbdDecreaseSpeed: 'Wiedergabegeschwindigkeit verringern',
     LocaleKeys.kbdIncreaseSpeed: 'Wiedergabegeschwindigkeit erhöhen',
+    LocaleKeys.kbdJumpToTime: 'Zu Zeit springen',
     LocaleKeys.kbdNextTrack: 'Nächster Titel',
     LocaleKeys.kbdPreviousTrack: 'Vorheriger Titel',
     LocaleKeys.kbdDeleteAndSkip:
@@ -392,6 +469,7 @@ class DeTranslations {
     LocaleKeys.albumFileProperties: 'Dateieigenschaften',
     LocaleKeys.albumRemoveFromPlaylist: 'Aus Wiedergabeliste entfernen',
     LocaleKeys.albumDeleteFromDisk: 'Von der Festplatte löschen',
+    LocaleKeys.albumMoveToTrash: 'In den Papierkorb verschieben',
     LocaleKeys.albumName: 'Name:',
     LocaleKeys.albumFormat: 'Format:',
     LocaleKeys.albumSize: 'Größe:',

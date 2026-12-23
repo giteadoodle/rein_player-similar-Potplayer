@@ -54,6 +54,15 @@ class ControlsController extends GetxController {
     }
   }
 
+  Future<void> seekToPosition(Duration position) async {
+    final duration = videoDuration.value;
+    var target = position.isNegative ? Duration.zero : position;
+    if (duration != null && target > duration) {
+      target = duration;
+    }
+    await _seek(target);
+  }
+
   void play() async {
     final currentVideoUrl = VideoAndControlController.to.currentVideoUrl;
     if (currentVideoUrl.isEmpty) {
@@ -65,11 +74,44 @@ class ControlsController extends GetxController {
     }
   }
 
-  void pause() async {
+  Future<void> pause() async {
     if (_usesNativeBackend) {
       await NativePlaybackBackendController.to.pause();
     } else {
       await player.pause();
+    }
+  }
+
+  bool _resumePlaybackAfterMouseSeek = false;
+  Future<void>? _mouseSeekStart;
+
+  Future<void> beginMouseSeek() {
+    return _mouseSeekStart ??= _beginMouseSeek();
+  }
+
+  Future<void> _beginMouseSeek() async {
+    if (!SettingsController.to.settings.pauseWhenSeekingWithMouse) return;
+    _resumePlaybackAfterMouseSeek =
+        VideoAndControlController.to.isVideoPlaying.value;
+    if (_resumePlaybackAfterMouseSeek) {
+      await pause();
+    }
+  }
+
+  Future<void> endMouseSeek() async {
+    try {
+      await _mouseSeekStart;
+    } finally {
+      final shouldResume = _resumePlaybackAfterMouseSeek;
+      _resumePlaybackAfterMouseSeek = false;
+      _mouseSeekStart = null;
+      if (shouldResume) {
+        if (_usesNativeBackend) {
+          await NativePlaybackBackendController.to.play();
+        } else {
+          await player.play();
+        }
+      }
     }
   }
 

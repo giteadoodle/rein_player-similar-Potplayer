@@ -29,15 +29,19 @@ class RpMenuItem extends StatelessWidget {
 
   Widget _buildWithSubMenu(BuildContext context) {
     return MouseRegion(
-      onEnter: (_) => _handleMouseEnter(context),
-      onExit: (_) => _handleMouseExit(context),
-      cursor: SystemMouseCursors.click,
+      onEnter: enabled ? (_) => _handleMouseEnter(context) : null,
+      onExit: enabled ? (_) => _handleMouseExit(context) : null,
+      cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
       child: _buildMenuContainer(
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(text, style: _menuTextStyle),
-            const Icon(Icons.chevron_right, color: Colors.white, size: 15),
+            Text(text, style: _menuTextStyleFor(enabled)),
+            Icon(
+              Icons.chevron_right,
+              color: enabled ? Colors.white : Colors.white38,
+              size: 15,
+            ),
           ],
         ),
       ),
@@ -46,12 +50,14 @@ class RpMenuItem extends StatelessWidget {
 
   Widget _buildWithoutSubMenu(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        onTap?.call();
-        MainMenuController.to.hideMenu();
-      },
+      onTap: enabled
+          ? () {
+              onTap?.call();
+              MainMenuController.to.hideMenu();
+            }
+          : null,
       child: _buildMenuContainer(
-        child: Text(text, style: _menuTextStyle),
+        child: Text(text, style: _menuTextStyleFor(enabled)),
       ),
     );
   }
@@ -75,10 +81,13 @@ class RpMenuItem extends StatelessWidget {
   }
 
   void _handleMouseExit(BuildContext context) {
-    if(!MainMenuController.to.isHoveringSub.value){
+    if (!MainMenuController.to.isHoveringSub.value) {
       MainMenuController.to.hideSubmenu();
     }
   }
 
-  TextStyle get _menuTextStyle => const TextStyle(color: Colors.white, fontSize: 12);
+  TextStyle _menuTextStyleFor(bool isEnabled) => TextStyle(
+        color: isEnabled ? Colors.white : Colors.white38,
+        fontSize: 12,
+      );
 }

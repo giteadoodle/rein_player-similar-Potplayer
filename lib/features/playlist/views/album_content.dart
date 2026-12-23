@@ -72,6 +72,7 @@ class RpAlbumItems extends StatelessWidget {
 
   ContextMenu _createItemContextMenu(PlaylistItem media, BuildContext context) {
     final isReadOnly = AlbumContentController.to.isReadOnly.value;
+    final useTrash = RpDeviceUtils.isLinux();
     return ContextMenu(
       entries: <ContextMenuEntry>[
         MenuItem(
@@ -118,17 +119,29 @@ class RpAlbumItems extends StatelessWidget {
             },
           ),
           MenuItem(
-            label: LocaleKeys.albumDeleteFromDisk.tr,
-            icon: Icons.delete_forever,
+            label: useTrash
+                ? LocaleKeys.albumMoveToTrash.tr
+                : LocaleKeys.albumDeleteFromDisk.tr,
+            icon: useTrash ? Icons.delete_outline : Icons.delete_forever,
             onSelected: () async {
               final confirmed = await RpDialog.showConfirmation(
                 context: context,
-                title: LocaleKeys.dialogDeleteFileTitle.tr,
-                message:
-                    LocaleKeys.dialogDeleteFileMessage.trArgsFmt([media.name]),
-                confirmText: LocaleKeys.delete.tr,
+                title: useTrash
+                    ? LocaleKeys.dialogMoveToTrashTitle.tr
+                    : LocaleKeys.dialogDeleteFileTitle.tr,
+                message: useTrash
+                    ? LocaleKeys.dialogMoveToTrashMessage
+                        .trArgsFmt([media.name])
+                    : LocaleKeys.dialogDeleteFileMessage
+                        .trArgsFmt([media.name]),
+                confirmText: useTrash
+                    ? LocaleKeys.albumMoveToTrash.tr
+                    : LocaleKeys.delete.tr,
                 confirmColor: Colors.red,
-                titleIcon: const Icon(Icons.delete_forever, color: Colors.red),
+                titleIcon: Icon(
+                  useTrash ? Icons.delete_outline : Icons.delete_forever,
+                  color: Colors.red,
+                ),
               );
 
               if (confirmed == true) {
@@ -142,13 +155,23 @@ class RpAlbumItems extends StatelessWidget {
                     : await AlbumContentController.to.deleteItemFromDisk(media);
 
                 if (!success) {
-                  RpSnackbar.error(message: LocaleKeys.snackFailedDeleteFile.tr);
+                  RpSnackbar.error(
+                    message: useTrash
+                        ? LocaleKeys.snackFailedMoveToTrash.tr
+                        : LocaleKeys.snackFailedDeleteFile.tr,
+                  );
                 } else {
                   RpSnackbar.success(
-                    title: LocaleKeys.snackDeleted.tr,
+                    title: useTrash
+                        ? LocaleKeys.snackMovedToTrash.tr
+                        : LocaleKeys.snackDeleted.tr,
                     message: isCurrentlyPlaying
-                        ? LocaleKeys.snackDeletedAndSkipped.tr
-                        : LocaleKeys.snackDeletedSuccessfully.tr,
+                        ? useTrash
+                            ? LocaleKeys.snackMovedToTrashAndSkipped.tr
+                            : LocaleKeys.snackDeletedAndSkipped.tr
+                        : useTrash
+                            ? LocaleKeys.snackMovedToTrash.tr
+                            : LocaleKeys.snackDeletedSuccessfully.tr,
                   );
                 }
               }
@@ -190,8 +213,8 @@ class RpAlbumItems extends StatelessWidget {
           const SizedBox(height: 8),
           _buildPropertyRow(LocaleKeys.albumSize.tr, properties['size']),
           const SizedBox(height: 8),
-          _buildPropertyRow(LocaleKeys.albumModified.tr,
-              properties['modified']),
+          _buildPropertyRow(
+              LocaleKeys.albumModified.tr, properties['modified']),
           const SizedBox(height: 8),
           _buildPropertyRow(
               LocaleKeys.albumLocation.tr, properties['directory'],
@@ -230,7 +253,7 @@ class RpAlbumItems extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = AlbumContentController.to;
-    
+
     return Obx(() {
       return ListView.builder(
         controller: controller.scrollController,
@@ -241,7 +264,7 @@ class RpAlbumItems extends StatelessWidget {
 
           return Obx(() {
             final isSelected = controller.selectedIndex.value == index;
-            
+
             return ContextMenuRegion(
               contextMenu: _createItemContextMenu(media, context),
               child: GestureDetector(
@@ -251,8 +274,7 @@ class RpAlbumItems extends StatelessWidget {
                   controller.lastNavigationIndex.value = index;
                   NavigationContextController.to.switchToPlaylist();
                 },
-                onDoubleTap: () =>
-                    controller.handleItemOnTap(media),
+                onDoubleTap: () => controller.handleItemOnTap(media),
                 child: MouseRegion(
                   onEnter: (_) => isHovered.value = true,
                   onExit: (_) => isHovered.value = false,
@@ -268,11 +290,13 @@ class RpAlbumItems extends StatelessWidget {
                         media.location;
 
                     final isDirectoryInVideoPath = media.isDirectory &&
-                    controller.isDirectoryInCurrentVideoPath(media.location);
+                        controller
+                            .isDirectoryInCurrentVideoPath(media.location);
 
                     // Also check if this directory contains the album's current item to play
                     final isDirectoryContainsCurrentItem = media.isDirectory &&
-                    controller.isDirectoryContainsAlbumCurrentItem(media.location);
+                        controller.isDirectoryContainsAlbumCurrentItem(
+                            media.location);
 
                     return Row(
                       children: [

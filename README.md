@@ -211,6 +211,10 @@ sudo apt install \
   libsecret-1-dev
 ```
 
+The GStreamer and VLC backends render video through CPU-accessible RGBA frames
+and a Flutter texture. This can use more CPU and memory bandwidth than mpv.
+External audio and subtitle-track selection remain mpv-only.
+
 ---
 
 Remote album runtime dependencies are `curl` (FTP/HTTP/WebDAV operations) and

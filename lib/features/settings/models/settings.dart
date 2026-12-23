@@ -9,6 +9,16 @@ class Settings {
   DoubleClickAction doubleClickAction;
   PlaylistLoadBehavior playlistLoadBehavior;
   PlaylistEndBehavior playlistEndBehavior;
+  RepeatPlaybackMode repeatPlaybackMode;
+  bool shufflePlaybackMode;
+  double playbackSpeedStep;
+  double playbackSpeed;
+  bool keepPlaybackSpeedChanges;
+  bool showThumbnailPreviewOnNavBar;
+  bool showTimeInfoOnTooltip;
+  bool showBookmarkMarkers;
+  bool pauseWhenSeekingWithMouse;
+  bool hideCursorInFullscreen;
   PlaybackBackendKind playbackBackend;
   double videoBrightness;
   double videoContrast;
@@ -31,6 +41,16 @@ class Settings {
     this.doubleClickAction = DoubleClickAction.toggleWindowSize,
     this.playlistLoadBehavior = PlaylistLoadBehavior.clearAndReplace,
     this.playlistEndBehavior = PlaylistEndBehavior.showHomeScreen,
+    this.repeatPlaybackMode = RepeatPlaybackMode.disabled,
+    this.shufflePlaybackMode = false,
+    this.playbackSpeedStep = 0.1,
+    this.playbackSpeed = 1,
+    this.keepPlaybackSpeedChanges = true,
+    this.showThumbnailPreviewOnNavBar = true,
+    this.showTimeInfoOnTooltip = true,
+    this.showBookmarkMarkers = true,
+    this.pauseWhenSeekingWithMouse = false,
+    this.hideCursorInFullscreen = true,
     this.playbackBackend = PlaybackBackendKind.mpv,
     this.videoBrightness = 0,
     this.videoContrast = 0,
@@ -65,6 +85,10 @@ class Settings {
         .byName(json[RpKeysConstants.playlistEndBehaviorKey] ??
             PlaylistEndBehavior.showHomeScreen.name);
 
+    RepeatPlaybackMode savedRepeatPlaybackMode = RepeatPlaybackMode.values
+        .byName(json[RpKeysConstants.repeatPlaybackModeKey] ??
+            RepeatPlaybackMode.disabled.name);
+
     PlaybackBackendKind savedPlaybackBackend = PlaybackBackendKind.values
         .byName(json[RpKeysConstants.playbackBackendKey] ??
             PlaybackBackendKind.mpv.name);
@@ -76,6 +100,27 @@ class Settings {
       doubleClickAction: savedDoubleClickAction,
       playlistLoadBehavior: savedPlaylistLoadBehavior,
       playlistEndBehavior: savedPlaylistEndBehavior,
+      repeatPlaybackMode: savedRepeatPlaybackMode,
+      shufflePlaybackMode:
+          json[RpKeysConstants.shufflePlaybackModeKey] as bool? ?? false,
+      playbackSpeedStep:
+          (json[RpKeysConstants.playbackSpeedStepKey] as num?)?.toDouble() ??
+              0.1,
+      playbackSpeed:
+          (json[RpKeysConstants.playbackSpeedKey] as num?)?.toDouble() ?? 1,
+      keepPlaybackSpeedChanges:
+          json[RpKeysConstants.keepPlaybackSpeedChangesKey] as bool? ?? true,
+      showThumbnailPreviewOnNavBar:
+          json[RpKeysConstants.showThumbnailPreviewOnNavBarKey] as bool? ??
+              true,
+      showTimeInfoOnTooltip:
+          json[RpKeysConstants.showTimeInfoOnTooltipKey] as bool? ?? true,
+      showBookmarkMarkers:
+          json[RpKeysConstants.showBookmarkMarkersKey] as bool? ?? true,
+      pauseWhenSeekingWithMouse:
+          json[RpKeysConstants.pauseWhenSeekingWithMouseKey] as bool? ?? false,
+      hideCursorInFullscreen:
+          json[RpKeysConstants.hideCursorInFullscreenKey] as bool? ?? true,
       playbackBackend: savedPlaybackBackend,
       videoBrightness:
           (json[RpKeysConstants.videoBrightnessKey] as num?)?.toDouble() ?? 0,
@@ -114,6 +159,17 @@ class Settings {
       RpKeysConstants.doubleClickActionKey: doubleClickAction.name,
       RpKeysConstants.playlistLoadBehaviorKey: playlistLoadBehavior.name,
       RpKeysConstants.playlistEndBehaviorKey: playlistEndBehavior.name,
+      RpKeysConstants.repeatPlaybackModeKey: repeatPlaybackMode.name,
+      RpKeysConstants.shufflePlaybackModeKey: shufflePlaybackMode,
+      RpKeysConstants.playbackSpeedStepKey: playbackSpeedStep,
+      RpKeysConstants.playbackSpeedKey: playbackSpeed,
+      RpKeysConstants.keepPlaybackSpeedChangesKey: keepPlaybackSpeedChanges,
+      RpKeysConstants.showThumbnailPreviewOnNavBarKey:
+          showThumbnailPreviewOnNavBar,
+      RpKeysConstants.showTimeInfoOnTooltipKey: showTimeInfoOnTooltip,
+      RpKeysConstants.showBookmarkMarkersKey: showBookmarkMarkers,
+      RpKeysConstants.pauseWhenSeekingWithMouseKey: pauseWhenSeekingWithMouse,
+      RpKeysConstants.hideCursorInFullscreenKey: hideCursorInFullscreen,
       RpKeysConstants.playbackBackendKey: playbackBackend.name,
       RpKeysConstants.videoBrightnessKey: videoBrightness,
       RpKeysConstants.videoContrastKey: videoContrast,

@@ -23,6 +23,8 @@ class RpKeysConstants {
   static const String subtitleOutlineColorKey = "subtitleOutlineColor";
   static const String subtitleOutlineWidthKey = "subtitleOutlineWidth";
   static const String subtitleTextAlignKey = "subtitleTextAlign";
+  static const String subtitleDelaySecondsKey = "subtitleDelaySeconds";
+  static const String subtitleSelectionsKey = "subtitleSelections";
 
   /// playlist
   static const String playlistTypeStorageKey = "playlistTypeStorageKey";
@@ -35,6 +37,19 @@ class RpKeysConstants {
 
   /// playlist end behavior
   static const String playlistEndBehaviorKey = "playlistEndBehaviorKey";
+  static const String repeatPlaybackModeKey = "repeatPlaybackModeKey";
+  static const String shufflePlaybackModeKey = "shufflePlaybackModeKey";
+  static const String playbackSpeedStepKey = "playbackSpeedStepKey";
+  static const String playbackSpeedKey = "playbackSpeedKey";
+  static const String keepPlaybackSpeedChangesKey =
+      "keepPlaybackSpeedChangesKey";
+  static const String showThumbnailPreviewOnNavBarKey =
+      "showThumbnailPreviewOnNavBarKey";
+  static const String showTimeInfoOnTooltipKey = "showTimeInfoOnTooltipKey";
+  static const String showBookmarkMarkersKey = "showBookmarkMarkersKey";
+  static const String pauseWhenSeekingWithMouseKey =
+      "pauseWhenSeekingWithMouseKey";
+  static const String hideCursorInFullscreenKey = "hideCursorInFullscreenKey";
 
   /// seek settings
   static const String seekSettingsKey = "seekSettingsKey";

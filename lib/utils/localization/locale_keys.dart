@@ -38,6 +38,42 @@ class LocaleKeys {
   static const menuPlayback = 'menu.playback';
   static const menuPreviousItem = 'menu.previousItem';
   static const menuNextItem = 'menu.nextItem';
+  static const menuChapterBookmark = 'menu.chapterBookmark';
+  static const menuPreviousChapter = 'menu.previousChapter';
+  static const menuNextChapter = 'menu.nextChapter';
+  static const menuJumpToTime = 'menu.jumpToTime';
+  static const menuJumpToStart = 'menu.jumpToStart';
+  static const menuJumpToMiddle = 'menu.jumpToMiddle';
+  static const menuJumpNearEnd = 'menu.jumpNearEnd';
+  static const menuSpeedDown = 'menu.speedDown';
+  static const menuSpeedUp = 'menu.speedUp';
+  static const menuSpeed = 'menu.speed';
+  static const menuNormalSpeed = 'menu.normalSpeed';
+  static const menuRepeatPlayback = 'menu.repeatPlayback';
+  static const menuRepeatDisabled = 'menu.repeatDisabled';
+  static const menuRepeatPlaylist = 'menu.repeatPlaylist';
+  static const menuRepeatItem = 'menu.repeatItem';
+  static const menuShufflePlayback = 'menu.shufflePlayback';
+  static const menuPlaybackSettings = 'menu.playbackSettings';
+  static const menuPlaybackSpeedStep = 'menu.playbackSpeedStep';
+  static const menuKeepPlaybackSpeedChanges = 'menu.keepPlaybackSpeedChanges';
+  static const menuShowThumbnailPreview = 'menu.showThumbnailPreview';
+  static const menuShowSeekTime = 'menu.showSeekTime';
+  static const menuShowBookmarkMarkers = 'menu.showBookmarkMarkers';
+  static const menuPauseWhenSeeking = 'menu.pauseWhenSeeking';
+  static const menuHideCursorFullscreen = 'menu.hideCursorFullscreen';
+  static const playbackUnavailableFeatures = 'playback.unavailableFeatures';
+  static const playbackUnavailableFeaturesInfo =
+      'playback.unavailableFeaturesInfo';
+  static const playbackChapterNavigationUnavailable =
+      'playback.chapterNavigationUnavailable';
+  static const playbackSeamlessUnavailable = 'playback.seamlessUnavailable';
+  static const playbackTimeStretchUnavailable =
+      'playback.timeStretchUnavailable';
+  static const playbackScreenSaverUnavailable =
+      'playback.screenSaverUnavailable';
+  static const playbackWindowControlsUnavailable =
+      'playback.windowControlsUnavailable';
   static const menuWindowSize = 'menu.windowSize';
   static const menuMinimize = 'menu.minimize';
   static const menuMaximizeRestore = 'menu.maximizeRestore';
@@ -48,7 +84,12 @@ class LocaleKeys {
   static const menuSubtitles = 'menu.subtitles';
   static const menuAddSubtitle = 'menu.addSubtitle';
   static const menuDisableSubtitle = 'menu.disableSubtitle';
+  static const menuShowHideSubtitles = 'menu.showHideSubtitles';
+  static const menuSubtitleSync = 'menu.subtitleSync';
   static const menuSubtitleSettings = 'menu.subtitleSettings';
+  static const menuSaveSubtitleAsVideo = 'menu.saveSubtitleAsVideo';
+  static const menuSaveSubtitleAs = 'menu.saveSubtitleAs';
+  static const menuSubtitleLimits = 'menu.subtitleLimits';
   static const menuAudio = 'menu.audio';
   static const menuPreferences = 'menu.preferences';
   static const menuKeyboardBindings = 'menu.keyboardBindings';
@@ -97,6 +138,11 @@ class LocaleKeys {
   static const dialogClearAllSegmentsMessage = 'dialog.clearAllSegmentsMessage';
   static const dialogDeleteFileTitle = 'dialog.deleteFileTitle';
   static const dialogDeleteFileMessage = 'dialog.deleteFileMessage';
+  static const dialogMoveToTrashTitle = 'dialog.moveToTrashTitle';
+  static const dialogMoveToTrashMessage = 'dialog.moveToTrashMessage';
+  static const dialogJumpToTimeTitle = 'dialog.jumpToTimeTitle';
+  static const dialogJumpToTimeHint = 'dialog.jumpToTimeHint';
+  static const dialogInvalidJumpTime = 'dialog.invalidJumpTime';
 
   // Snackbars
   static const snackPlaylistShuffled = 'snack.playlistShuffled';
@@ -164,9 +210,13 @@ class LocaleKeys {
   static const snackPlaylistCreated = 'snack.playlistCreated';
   static const snackPlaylistCreatedMsg = 'snack.playlistCreatedMsg';
   static const snackFailedDeleteFile = 'snack.failedDeleteFile';
+  static const snackFailedMoveToTrash = 'snack.failedMoveToTrash';
+  static const snackNoChapters = 'snack.noChapters';
   static const snackDeleted = 'snack.deleted';
   static const snackDeletedAndSkipped = 'snack.deletedAndSkipped';
   static const snackDeletedSuccessfully = 'snack.deletedSuccessfully';
+  static const snackMovedToTrash = 'snack.movedToTrash';
+  static const snackMovedToTrashAndSkipped = 'snack.movedToTrashAndSkipped';
   static const snackKeyBindingUpdated = 'snack.keyBindingUpdated';
   static const snackSwappedKeys = 'snack.swappedKeys';
   static const snackKeyAssignedTo = 'snack.keyAssignedTo';
@@ -215,6 +265,17 @@ class LocaleKeys {
   static const subtitleSelectColor = 'subtitle.selectColor';
   static const subtitleSelectColorShade = 'subtitle.selectColorShade';
   static const subtitleDone = 'subtitle.done';
+  static const subtitleSyncTitle = 'subtitle.syncTitle';
+  static const subtitleSyncCurrent = 'subtitle.syncCurrent';
+  static const subtitleSyncReset = 'subtitle.syncReset';
+  static const subtitleBackendUnavailable = 'subtitle.backendUnavailable';
+  static const subtitleUnsupportedFeatures = 'subtitle.unsupportedFeatures';
+  static const subtitleMissingFile = 'subtitle.missingFile';
+  static const subtitleFilePathUnavailable = 'subtitle.filePathUnavailable';
+  static const subtitleLocalVideoRequired = 'subtitle.localVideoRequired';
+  static const subtitleNoFileToSave = 'subtitle.noFileToSave';
+  static const subtitleSaved = 'subtitle.saved';
+  static const subtitleSavedMsg = 'subtitle.savedMsg';
 
   // Keyboard bindings
   static const keyboardLoading = 'keyboard.loading';
@@ -246,6 +307,7 @@ class LocaleKeys {
   static const kbdToggleKeyboardBindings = 'kbd.toggleKeyboardBindings';
   static const kbdDecreaseSpeed = 'kbd.decreaseSpeed';
   static const kbdIncreaseSpeed = 'kbd.increaseSpeed';
+  static const kbdJumpToTime = 'kbd.jumpToTime';
   static const kbdNextTrack = 'kbd.nextTrack';
   static const kbdPreviousTrack = 'kbd.previousTrack';
   static const kbdDeleteAndSkip = 'kbd.deleteAndSkip';
@@ -344,6 +406,7 @@ class LocaleKeys {
   static const albumFileProperties = 'album.fileProperties';
   static const albumRemoveFromPlaylist = 'album.removeFromPlaylist';
   static const albumDeleteFromDisk = 'album.deleteFromDisk';
+  static const albumMoveToTrash = 'album.moveToTrash';
   static const albumName = 'album.name';
   static const albumFormat = 'album.format';
   static const albumSize = 'album.size';

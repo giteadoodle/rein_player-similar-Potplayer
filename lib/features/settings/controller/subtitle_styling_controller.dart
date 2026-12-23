@@ -121,6 +121,15 @@ class SubtitleStylingController extends GetxController {
     await _saveSettings();
   }
 
+  Future<void> updateDelaySeconds(double delaySeconds) async {
+    final clampedDelay = delaySeconds
+        .clamp(-SubtitleConstants.maxDelaySeconds,
+            SubtitleConstants.maxDelaySeconds)
+        .toDouble();
+    settings.value = settings.value.copyWith(delaySeconds: clampedDelay);
+    await _saveSettings();
+  }
+
   /// Reset all settings to defaults
   Future<void> resetToDefaults() async {
     settings.value = SubtitleSettings.defaults();

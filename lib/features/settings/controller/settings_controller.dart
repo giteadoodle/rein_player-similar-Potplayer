@@ -56,6 +56,55 @@ class SettingsController extends GetxController {
     update();
   }
 
+  Future<void> updatePlaybackPreferences({
+    RepeatPlaybackMode? repeatPlaybackMode,
+    bool? shufflePlaybackMode,
+    double? playbackSpeedStep,
+    bool? keepPlaybackSpeedChanges,
+    bool? showThumbnailPreviewOnNavBar,
+    bool? showTimeInfoOnTooltip,
+    bool? showBookmarkMarkers,
+    bool? pauseWhenSeekingWithMouse,
+    bool? hideCursorInFullscreen,
+  }) async {
+    if (repeatPlaybackMode != null) {
+      settings.repeatPlaybackMode = repeatPlaybackMode;
+    }
+    if (shufflePlaybackMode != null) {
+      settings.shufflePlaybackMode = shufflePlaybackMode;
+    }
+    if (playbackSpeedStep != null) {
+      settings.playbackSpeedStep =
+          playbackSpeedStep.clamp(0.05, 0.5).toDouble();
+    }
+    if (keepPlaybackSpeedChanges != null) {
+      settings.keepPlaybackSpeedChanges = keepPlaybackSpeedChanges;
+    }
+    if (showThumbnailPreviewOnNavBar != null) {
+      settings.showThumbnailPreviewOnNavBar = showThumbnailPreviewOnNavBar;
+    }
+    if (showTimeInfoOnTooltip != null) {
+      settings.showTimeInfoOnTooltip = showTimeInfoOnTooltip;
+    }
+    if (showBookmarkMarkers != null) {
+      settings.showBookmarkMarkers = showBookmarkMarkers;
+    }
+    if (pauseWhenSeekingWithMouse != null) {
+      settings.pauseWhenSeekingWithMouse = pauseWhenSeekingWithMouse;
+    }
+    if (hideCursorInFullscreen != null) {
+      settings.hideCursorInFullscreen = hideCursorInFullscreen;
+    }
+    await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
+    update();
+  }
+
+  Future<void> updatePlaybackSpeed(double speed) async {
+    if (!settings.keepPlaybackSpeedChanges) return;
+    settings.playbackSpeed = speed.clamp(0.25, 4.0).toDouble();
+    await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
+  }
+
   Future<void> updatePlaybackBackend(PlaybackBackendKind backend) async {
     settings.playbackBackend = backend;
     await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());

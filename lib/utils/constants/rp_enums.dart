@@ -18,12 +18,15 @@ enum PlaylistLoadBehavior {
   appendToExisting,
 }
 
-enum ActionContext {
-  player,
-  playlist
-}
+enum ActionContext { player, playlist }
 
 enum PlaylistEndBehavior {
   showHomeScreen,
   shutdown,
+}
+
+enum RepeatPlaybackMode {
+  disabled,
+  repeatPlaylist,
+  repeatItem,
 }

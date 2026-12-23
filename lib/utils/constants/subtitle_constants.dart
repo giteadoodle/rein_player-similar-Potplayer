@@ -30,4 +30,7 @@ class SubtitleConstants {
   /// Default outline width
   static const double defaultOutlineWidth = 1.5;
   static const double maxOutlineWidth = 5.0;
+
+  /// Maximum subtitle delay adjustment in either direction.
+  static const double maxDelaySeconds = 600.0;
 }

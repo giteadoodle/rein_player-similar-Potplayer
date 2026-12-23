@@ -5,11 +5,13 @@ import 'package:get/get.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:path/path.dart' as path;
 import 'package:rein_player/features/playback/controller/controls_controller.dart';
+import 'package:rein_player/features/playback/controller/native_playback_backend_controller.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/features/playlist/controller/album_controller.dart';
 import 'package:rein_player/features/playlist/controller/remote_playlist_controller.dart';
 import 'package:rein_player/features/playlist/controller/playlist_controller.dart';
 import 'package:rein_player/features/playlist/models/playlist_item.dart';
+import 'package:rein_player/features/settings/controller/settings_controller.dart';
 import 'package:rein_player/utils/constants/rp_extensions.dart';
 import 'package:rein_player/utils/extensions/media_extensions.dart';
 import 'package:rein_player/utils/helpers/duration_helper.dart';
@@ -25,6 +27,8 @@ class AlbumContentController extends GetxController {
   final RxBool isReadOnly = false.obs;
 
   final List<String> _navigationStack = [];
+  List<PlaylistItem> _originalContentOrder = [];
+  bool _shufflePlaybackEnabled = false;
 
   // Keyboard navigation properties
   // -1 means no selection
@@ -33,6 +37,13 @@ class AlbumContentController extends GetxController {
   final RxBool isKeyboardNavigating = false.obs;
   final ScrollController scrollController = ScrollController();
   Timer? _selectionTimer;
+
+  @override
+  void onInit() {
+    super.onInit();
+    _shufflePlaybackEnabled =
+        SettingsController.to.settings.shufflePlaybackMode;
+  }
 
   Future<void> loadDirectory(String dirPath, {navDirection = "down"}) async {
     try {
@@ -44,6 +55,10 @@ class AlbumContentController extends GetxController {
       }
 
       currentContent.value = mediaFiles;
+      if (_shufflePlaybackEnabled) {
+        _originalContentOrder = mediaFiles.toList();
+        _shuffleCurrentContent();
+      }
 
       loadDurationsInBackground();
       _initializeNavigationPosition();
@@ -54,11 +69,15 @@ class AlbumContentController extends GetxController {
 
   void clearContent() {
     currentContent.clear();
+    _originalContentOrder.clear();
   }
 
   void addToCurrentPlaylistContent(PlaylistItem item) {
     if (currentContent.any((el) => el.location.trim() == item.location)) return;
     currentContent.add(item);
+    if (_shufflePlaybackEnabled) {
+      _originalContentOrder.add(item);
+    }
   }
 
   void addItemsToPlaylistContent(List<PlaylistItem> items,
@@ -66,11 +85,18 @@ class AlbumContentController extends GetxController {
     if (items.isEmpty) return;
     if (clearBefore) {
       currentContent.clear();
+      _originalContentOrder.clear();
       // Reset navigation when clearing content
       lastNavigationIndex.value = -1;
       selectedIndex.value = -1;
     }
     currentContent.addAll(items);
+    if (_shufflePlaybackEnabled) {
+      _originalContentOrder.addAll(items);
+      if (clearBefore) {
+        _shuffleCurrentContent();
+      }
+    }
 
     loadDurationsInBackground();
 
@@ -254,10 +280,49 @@ class AlbumContentController extends GetxController {
 
   void sortPlaylistContent() {
     currentContent.sort(RpMediaHelper.sortMediaFiles);
+    if (_shufflePlaybackEnabled) {
+      _originalContentOrder = currentContent.toList();
+    }
   }
 
   void shufflePlaylistContent() {
     currentContent.shuffle();
+  }
+
+  void setShufflePlaybackMode(bool enabled) {
+    if (_shufflePlaybackEnabled == enabled) return;
+    _shufflePlaybackEnabled = enabled;
+    if (enabled) {
+      _originalContentOrder = currentContent.toList();
+      _shuffleCurrentContent(preserveCurrentItem: true);
+      return;
+    }
+
+    final remaining = currentContent.toList();
+    final restored = <PlaylistItem>[];
+    for (final item in _originalContentOrder) {
+      if (remaining.remove(item)) {
+        restored.add(item);
+      }
+    }
+    restored.addAll(remaining);
+    currentContent.assignAll(restored);
+    _originalContentOrder = [];
+  }
+
+  void _shuffleCurrentContent({bool preserveCurrentItem = false}) {
+    final currentLocation = preserveCurrentItem
+        ? VideoAndControlController.to.currentVideo.value?.location
+        : null;
+    currentContent.shuffle();
+    if (currentLocation == null) return;
+
+    final currentIndex =
+        currentContent.indexWhere((item) => item.location == currentLocation);
+    if (currentIndex > 0) {
+      final currentItem = currentContent.removeAt(currentIndex);
+      currentContent.insert(0, currentItem);
+    }
   }
 
   Future<void> loadDurationsInBackground() async {
@@ -337,17 +402,28 @@ class AlbumContentController extends GetxController {
   // Context menu actions
   void removeItemFromPlaylist(PlaylistItem item) {
     currentContent.removeWhere((media) => media.location == item.location);
+    _originalContentOrder
+        .removeWhere((media) => media.location == item.location);
+  }
+
+  Future<void> _deleteOrMoveToTrash(File file) async {
+    if (Platform.isLinux) {
+      await NativePlaybackBackendController.to.moveToTrash(file.path);
+    } else {
+      await file.delete();
+    }
   }
 
   Future<bool> deleteItemFromDisk(PlaylistItem item) async {
     try {
       final file = File(item.location);
       if (await file.exists()) {
-        await file.delete();
-        // Also remove from playlist after deletion
+        await _deleteOrMoveToTrash(file);
+        // Remove the item from the playlist after it is removed from disk.
         removeItemFromPlaylist(item);
         return true;
       }
+
       return false;
     } catch (e) {
       return false;
@@ -452,7 +528,7 @@ class AlbumContentController extends GetxController {
 
       final file = File(itemToDelete.location);
       if (await file.exists()) {
-        await file.delete();
+        await _deleteOrMoveToTrash(file);
         removeItemFromPlaylist(itemToDelete);
         return true;
       }

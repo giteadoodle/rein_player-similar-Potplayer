@@ -34,6 +34,7 @@ class KeyboardPreferencesController extends GetxController {
     'toggle_keyboard_bindings': LogicalKeyboardKey.keyK, // With Ctrl
     'decrease_speed': LogicalKeyboardKey.keyX,
     'increase_speed': LogicalKeyboardKey.keyC,
+    'jump_to_time': LogicalKeyboardKey.keyG,
     'next_track': LogicalKeyboardKey.pageDown,
     'previous_track': LogicalKeyboardKey.pageUp,
     'delete_and_skip': LogicalKeyboardKey.delete, // With Shift
@@ -69,6 +70,7 @@ class KeyboardPreferencesController extends GetxController {
         'toggle_keyboard_bindings': LocaleKeys.kbdToggleKeyboardBindings.tr,
         'decrease_speed': LocaleKeys.kbdDecreaseSpeed.tr,
         'increase_speed': LocaleKeys.kbdIncreaseSpeed.tr,
+        'jump_to_time': LocaleKeys.kbdJumpToTime.tr,
         'next_track': LocaleKeys.kbdNextTrack.tr,
         'previous_track': LocaleKeys.kbdPreviousTrack.tr,
         'delete_and_skip': LocaleKeys.kbdDeleteAndSkip.tr,
@@ -97,7 +99,8 @@ class KeyboardPreferencesController extends GetxController {
           storage.readData<Map>(RpKeysConstants.keyboardBindingsKey);
 
       // Load shortcuts enabled state
-      final savedEnabled = storage.readData<bool>(RpKeysConstants.keyboardShortcutsEnabledKey);
+      final savedEnabled =
+          storage.readData<bool>(RpKeysConstants.keyboardShortcutsEnabledKey);
       shortcutsEnabled.value = savedEnabled ?? true;
 
       if (savedBindings != null) {
@@ -227,7 +230,8 @@ class KeyboardPreferencesController extends GetxController {
 
   Future<void> toggleShortcuts(bool enabled) async {
     shortcutsEnabled.value = enabled;
-    await storage.saveData(RpKeysConstants.keyboardShortcutsEnabledKey, enabled);
+    await storage.saveData(
+        RpKeysConstants.keyboardShortcutsEnabledKey, enabled);
     update();
   }
 }

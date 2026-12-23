@@ -41,6 +41,43 @@ class EnTranslations {
     LocaleKeys.menuPlayback: 'Playback',
     LocaleKeys.menuPreviousItem: 'Previous Item',
     LocaleKeys.menuNextItem: 'Next Item',
+    LocaleKeys.menuChapterBookmark: 'Chapter/Bookmark',
+    LocaleKeys.menuPreviousChapter: 'Previous Chapter',
+    LocaleKeys.menuNextChapter: 'Next Chapter',
+    LocaleKeys.menuJumpToTime: 'Jump to Time...',
+    LocaleKeys.menuJumpToStart: 'Starting Point',
+    LocaleKeys.menuJumpToMiddle: 'Middle Point',
+    LocaleKeys.menuJumpNearEnd: '30 Seconds Before End',
+    LocaleKeys.menuSpeedDown: 'Decrease Speed',
+    LocaleKeys.menuSpeedUp: 'Increase Speed',
+    LocaleKeys.menuSpeed: 'Speed',
+    LocaleKeys.menuNormalSpeed: 'Normal Speed (1.0x)',
+    LocaleKeys.menuRepeatPlayback: 'Repeat Playback',
+    LocaleKeys.menuRepeatDisabled: 'Disable Repeat',
+    LocaleKeys.menuRepeatPlaylist: 'Repeat Playlist',
+    LocaleKeys.menuRepeatItem: 'Repeat Current Item',
+    LocaleKeys.menuShufflePlayback: 'Use Shuffle Playback Mode',
+    LocaleKeys.menuPlaybackSettings: 'Playback Settings...',
+    LocaleKeys.menuPlaybackSpeedStep: 'Playback Speed Step',
+    LocaleKeys.menuKeepPlaybackSpeedChanges: 'Keep Speed Changes',
+    LocaleKeys.menuShowThumbnailPreview: 'Show Seek Thumbnail Preview',
+    LocaleKeys.menuShowSeekTime: 'Show Seek Time',
+    LocaleKeys.menuShowBookmarkMarkers: 'Show Bookmark Markers',
+    LocaleKeys.menuPauseWhenSeeking: 'Pause While Seeking with Mouse',
+    LocaleKeys.menuHideCursorFullscreen: 'Hide Cursor in Fullscreen',
+    LocaleKeys.playbackUnavailableFeatures: 'Unavailable playback features',
+    LocaleKeys.playbackUnavailableFeaturesInfo:
+        'Selected backend: %s. The following features are not available in this build.',
+    LocaleKeys.playbackChapterNavigationUnavailable:
+        'Chapter/scene navigation: chapter data is not exposed by every backend.',
+    LocaleKeys.playbackSeamlessUnavailable:
+        'Seamless playback: the shared backend API cannot preload the next item.',
+    LocaleKeys.playbackTimeStretchUnavailable:
+        'Audio time-stretch algorithms: algorithm selection is backend-specific.',
+    LocaleKeys.playbackScreenSaverUnavailable:
+        'Screen-saver inhibition: support depends on the Linux desktop session.',
+    LocaleKeys.playbackWindowControlsUnavailable:
+        'Window position/process priority: controlled or restricted by the desktop.',
     LocaleKeys.menuWindowSize: 'Window Size',
     LocaleKeys.menuMinimize: 'Minimize',
     LocaleKeys.menuMaximizeRestore: 'Maximize/Restore',
@@ -51,7 +88,12 @@ class EnTranslations {
     LocaleKeys.menuSubtitles: 'Subtitles',
     LocaleKeys.menuAddSubtitle: 'Add Subtitle',
     LocaleKeys.menuDisableSubtitle: 'Disable Subtitle',
+    LocaleKeys.menuShowHideSubtitles: 'Show/Hide Subtitles',
+    LocaleKeys.menuSubtitleSync: 'Adjust Subtitle Sync',
     LocaleKeys.menuSubtitleSettings: 'Subtitle Settings',
+    LocaleKeys.menuSaveSubtitleAsVideo: 'Save Subtitle as Video Filename',
+    LocaleKeys.menuSaveSubtitleAs: 'Save Subtitle As...',
+    LocaleKeys.menuSubtitleLimits: 'Linux Subtitle Feature Availability',
     LocaleKeys.menuAudio: 'Audio',
     LocaleKeys.menuPreferences: 'Preferences',
     LocaleKeys.menuKeyboardBindings: 'Keyboard Bindings',
@@ -100,8 +142,15 @@ class EnTranslations {
     LocaleKeys.dialogClearAllSegmentsMessage:
         'This will remove all A-B loop segments for this video. This action cannot be undone.',
     LocaleKeys.dialogDeleteFileTitle: 'Delete File',
+    LocaleKeys.dialogMoveToTrashTitle: 'Move to Trash',
+    LocaleKeys.dialogMoveToTrashMessage:
+        'Move "%s" to the Trash? You can restore it from Trash.',
     LocaleKeys.dialogDeleteFileMessage:
         'Are you sure you want to permanently delete "%s" from disk?',
+    LocaleKeys.dialogJumpToTimeTitle: 'Jump to Time',
+    LocaleKeys.dialogJumpToTimeHint: 'Enter seconds, MM:SS, or HH:MM:SS.mmm',
+    LocaleKeys.dialogInvalidJumpTime:
+        'Enter a valid time within the media duration',
 
     // Snackbars
     LocaleKeys.snackPlaylistShuffled: 'Playlist Shuffled',
@@ -178,6 +227,11 @@ class EnTranslations {
     LocaleKeys.snackDeleted: 'Deleted',
     LocaleKeys.snackDeletedAndSkipped: 'File deleted and skipped to next',
     LocaleKeys.snackDeletedSuccessfully: 'File deleted successfully',
+    LocaleKeys.snackFailedMoveToTrash: 'Could not move file to Trash',
+    LocaleKeys.snackNoChapters: 'No chapters are available for this item',
+    LocaleKeys.snackMovedToTrash: 'File moved to Trash',
+    LocaleKeys.snackMovedToTrashAndSkipped:
+        'File moved to Trash and skipped to next',
     LocaleKeys.snackKeyBindingUpdated: 'Key Binding Updated',
     LocaleKeys.snackSwappedKeys: 'Swapped keys for "%1\$s" and "%2\$s"',
     LocaleKeys.snackKeyAssignedTo: '%1\$s is now assigned to %2\$s',
@@ -229,6 +283,21 @@ class EnTranslations {
     LocaleKeys.subtitleSelectColor: 'Select color',
     LocaleKeys.subtitleSelectColorShade: 'Select color shade',
     LocaleKeys.subtitleDone: 'Done',
+    LocaleKeys.subtitleSyncTitle: 'Subtitle Synchronization',
+    LocaleKeys.subtitleSyncCurrent: 'Delay: %1\$s s',
+    LocaleKeys.subtitleSyncReset: 'Reset',
+    LocaleKeys.subtitleBackendUnavailable:
+        'Subtitle tracks are currently available only with the mpv backend. GStreamer and VLC do not expose subtitle tracks to the app.',
+    LocaleKeys.subtitleUnsupportedFeatures:
+        'Not implemented: online subtitle search/download, online translation, Whisper speech recognition, 3D/TV-Out/VMR/EVR rendering, and advanced subtitle processing. These features are not shown as working controls.',
+    LocaleKeys.subtitleMissingFile: 'The saved subtitle file no longer exists.',
+    LocaleKeys.subtitleFilePathUnavailable:
+        'The selected subtitle file has no readable local path.',
+    LocaleKeys.subtitleLocalVideoRequired:
+        'Saving with the video filename requires a local video file.',
+    LocaleKeys.subtitleNoFileToSave: 'Load an external subtitle file first.',
+    LocaleKeys.subtitleSaved: 'Subtitle saved',
+    LocaleKeys.subtitleSavedMsg: 'The subtitle file was saved successfully.',
 
     // Keyboard bindings
     LocaleKeys.keyboardLoading: 'Loading keyboard preferences...',
@@ -262,6 +331,7 @@ class EnTranslations {
     LocaleKeys.kbdToggleKeyboardBindings: 'Toggle Keyboard Bindings',
     LocaleKeys.kbdDecreaseSpeed: 'Decrease Playback Speed',
     LocaleKeys.kbdIncreaseSpeed: 'Increase Playback Speed',
+    LocaleKeys.kbdJumpToTime: 'Jump to Time',
     LocaleKeys.kbdNextTrack: 'Next Track',
     LocaleKeys.kbdPreviousTrack: 'Previous Track',
     LocaleKeys.kbdDeleteAndSkip: 'Delete Playlist Item and Skip to Next',
@@ -361,6 +431,7 @@ class EnTranslations {
     LocaleKeys.albumFileProperties: 'File Properties',
     LocaleKeys.albumRemoveFromPlaylist: 'Remove from Playlist',
     LocaleKeys.albumDeleteFromDisk: 'Delete from Disk',
+    LocaleKeys.albumMoveToTrash: 'Move to Trash',
     LocaleKeys.albumName: 'Name:',
     LocaleKeys.albumFormat: 'Format:',
     LocaleKeys.albumSize: 'Size:',

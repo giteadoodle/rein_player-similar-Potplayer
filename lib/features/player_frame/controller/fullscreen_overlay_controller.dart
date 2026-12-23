@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:rein_player/features/settings/controller/settings_controller.dart';
 
 class FullscreenOverlayController extends GetxController {
   static FullscreenOverlayController get to => Get.find();
@@ -53,6 +54,15 @@ class FullscreenOverlayController extends GetxController {
     _resetCursorHideTimer();
   }
 
+  void setCursorHidingEnabled(bool enabled) {
+    if (!enabled) {
+      hideCursor.value = false;
+      _cancelCursorHideTimer();
+      return;
+    }
+    _resetCursorHideTimer();
+  }
+
   void hideBothMenus() {
     showTopMenu.value = false;
     showBottomMenu.value = false;
@@ -77,6 +87,11 @@ class FullscreenOverlayController extends GetxController {
   }
 
   void _startCursorHideTimer() {
+    _cancelCursorHideTimer();
+    if (!SettingsController.to.settings.hideCursorInFullscreen) {
+      hideCursor.value = false;
+      return;
+    }
     _cursorHideTimer = Timer(cursorHideDelay, () {
       hideCursor.value = true;
     });

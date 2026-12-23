@@ -42,6 +42,46 @@ class RuTranslations {
     LocaleKeys.menuPlayback: 'Воспроизведение',
     LocaleKeys.menuPreviousItem: 'Предыдущий элемент',
     LocaleKeys.menuNextItem: 'Следующий элемент',
+    LocaleKeys.menuChapterBookmark: 'Глава/закладка',
+    LocaleKeys.menuPreviousChapter: 'Предыдущая глава',
+    LocaleKeys.menuNextChapter: 'Следующая глава',
+    LocaleKeys.menuJumpToTime: 'Перейти ко времени...',
+    LocaleKeys.menuJumpToStart: 'Начало',
+    LocaleKeys.menuJumpToMiddle: 'Середина',
+    LocaleKeys.menuJumpNearEnd: 'За 30 секунд до конца',
+    LocaleKeys.menuSpeedDown: 'Уменьшить скорость',
+    LocaleKeys.menuSpeedUp: 'Увеличить скорость',
+    LocaleKeys.menuSpeed: 'Скорость',
+    LocaleKeys.menuNormalSpeed: 'Обычная скорость (1,0x)',
+    LocaleKeys.menuRepeatPlayback: 'Повтор воспроизведения',
+    LocaleKeys.menuRepeatDisabled: 'Отключить повтор',
+    LocaleKeys.menuRepeatPlaylist: 'Повторять список',
+    LocaleKeys.menuRepeatItem: 'Повторять текущий элемент',
+    LocaleKeys.menuShufflePlayback: 'Перемешивать воспроизведение',
+    LocaleKeys.menuPlaybackSettings: 'Настройки воспроизведения...',
+    LocaleKeys.menuPlaybackSpeedStep: 'Шаг скорости',
+    LocaleKeys.menuKeepPlaybackSpeedChanges: 'Сохранять изменения скорости',
+    LocaleKeys.menuShowThumbnailPreview:
+        'Показывать предпросмотр при перемотке',
+    LocaleKeys.menuShowSeekTime: 'Показывать время перемотки',
+    LocaleKeys.menuShowBookmarkMarkers: 'Показывать закладки',
+    LocaleKeys.menuPauseWhenSeeking: 'Приостанавливать при перемотке мышью',
+    LocaleKeys.menuHideCursorFullscreen:
+        'Скрывать курсор в полноэкранном режиме',
+    LocaleKeys.playbackUnavailableFeatures:
+        'Недоступные функции воспроизведения',
+    LocaleKeys.playbackUnavailableFeaturesInfo:
+        'Выбранный backend: %s. Эти функции недоступны в данной сборке.',
+    LocaleKeys.playbackChapterNavigationUnavailable:
+        'Главы/сцены: не каждый backend предоставляет данные глав.',
+    LocaleKeys.playbackSeamlessUnavailable:
+        'Плавное воспроизведение: общий API не может заранее загрузить следующий файл.',
+    LocaleKeys.playbackTimeStretchUnavailable:
+        'Алгоритмы изменения темпа аудио: выбор зависит от backend.',
+    LocaleKeys.playbackScreenSaverUnavailable:
+        'Отключение заставки: зависит от среды рабочего стола Linux.',
+    LocaleKeys.playbackWindowControlsUnavailable:
+        'Положение окна/приоритет процесса: контролируется или ограничивается рабочим столом.',
     LocaleKeys.menuWindowSize: 'Размер окна',
     LocaleKeys.menuMinimize: 'Свернуть',
     LocaleKeys.menuMaximizeRestore: 'Развернуть/Восстановить',
@@ -52,7 +92,12 @@ class RuTranslations {
     LocaleKeys.menuSubtitles: 'Субтитры',
     LocaleKeys.menuAddSubtitle: 'Добавить субтитры',
     LocaleKeys.menuDisableSubtitle: 'Отключить субтитры',
+    LocaleKeys.menuShowHideSubtitles: 'Показать/скрыть субтитры',
+    LocaleKeys.menuSubtitleSync: 'Настроить синхронизацию',
     LocaleKeys.menuSubtitleSettings: 'Настройки субтитров',
+    LocaleKeys.menuSaveSubtitleAsVideo: 'Сохранить под именем видео',
+    LocaleKeys.menuSaveSubtitleAs: 'Сохранить субтитры как...',
+    LocaleKeys.menuSubtitleLimits: 'Доступность функций субтитров',
     LocaleKeys.menuAudio: 'Аудио',
     LocaleKeys.menuPreferences: 'Параметры',
     LocaleKeys.menuKeyboardBindings: 'Горячие клавиши',
@@ -103,8 +148,15 @@ class RuTranslations {
     LocaleKeys.dialogClearAllSegmentsMessage:
         'Будут удалены все сегменты цикла A-B для этого видео. Это действие нельзя отменить.',
     LocaleKeys.dialogDeleteFileTitle: 'Удалить файл',
+    LocaleKeys.dialogMoveToTrashTitle: 'Переместить в корзину',
+    LocaleKeys.dialogMoveToTrashMessage:
+        'Переместить «%s» в корзину? Файл можно будет восстановить из корзины.',
     LocaleKeys.dialogDeleteFileMessage:
         'Вы уверены, что хотите безвозвратно удалить «%s» с диска?',
+    LocaleKeys.dialogJumpToTimeTitle: 'Перейти ко времени',
+    LocaleKeys.dialogJumpToTimeHint: 'Введите секунды, MM:SS или HH:MM:SS.mmm',
+    LocaleKeys.dialogInvalidJumpTime:
+        'Введите допустимое время в пределах длительности медиа',
 
     // Уведомления
     LocaleKeys.snackPlaylistShuffled: 'Плейлист перемешан',
@@ -185,6 +237,11 @@ class RuTranslations {
     LocaleKeys.snackDeletedAndSkipped:
         'Файл удалён и выполнен переход к следующему',
     LocaleKeys.snackDeletedSuccessfully: 'Файл успешно удалён',
+    LocaleKeys.snackFailedMoveToTrash: 'Не удалось переместить файл в корзину',
+    LocaleKeys.snackNoChapters: 'Для этого файла нет доступных глав',
+    LocaleKeys.snackMovedToTrash: 'Файл перемещён в корзину',
+    LocaleKeys.snackMovedToTrashAndSkipped:
+        'Файл перемещён в корзину, воспроизведение продолжено со следующего',
     LocaleKeys.snackKeyBindingUpdated: 'Назначение клавиш обновлено',
     LocaleKeys.snackSwappedKeys:
         'Клавиши для «%1\$s» и «%2\$s» поменяны местами',
@@ -240,6 +297,23 @@ class RuTranslations {
     LocaleKeys.subtitleSelectColor: 'Выбрать цвет',
     LocaleKeys.subtitleSelectColorShade: 'Выбрать оттенок',
     LocaleKeys.subtitleDone: 'Готово',
+    LocaleKeys.subtitleSyncTitle: 'Синхронизация субтитров',
+    LocaleKeys.subtitleSyncCurrent: 'Задержка: %1\$s с',
+    LocaleKeys.subtitleSyncReset: 'Сбросить',
+    LocaleKeys.subtitleBackendUnavailable:
+        'Дорожки субтитров доступны только при использовании mpv. GStreamer и VLC не предоставляют дорожки субтитров приложению.',
+    LocaleKeys.subtitleUnsupportedFeatures:
+        'Не реализовано: онлайн-поиск/загрузка, онлайн-перевод, распознавание речи Whisper, вывод 3D/TV-Out/VMR/EVR и расширенная обработка субтитров.',
+    LocaleKeys.subtitleMissingFile:
+        'Сохраненный файл субтитров больше не существует.',
+    LocaleKeys.subtitleFilePathUnavailable:
+        'Не удалось получить локальный путь выбранного файла субтитров.',
+    LocaleKeys.subtitleLocalVideoRequired:
+        'Для сохранения с именем видео требуется локальный видеофайл.',
+    LocaleKeys.subtitleNoFileToSave:
+        'Сначала загрузите внешний файл субтитров.',
+    LocaleKeys.subtitleSaved: 'Субтитры сохранены',
+    LocaleKeys.subtitleSavedMsg: 'Файл субтитров успешно сохранен.',
 
     // Горячие клавиши
     LocaleKeys.keyboardLoading: 'Загрузка параметров клавиатуры...',
@@ -273,6 +347,7 @@ class RuTranslations {
     LocaleKeys.kbdToggleKeyboardBindings: 'Горячие клавиши',
     LocaleKeys.kbdDecreaseSpeed: 'Уменьшить скорость',
     LocaleKeys.kbdIncreaseSpeed: 'Увеличить скорость',
+    LocaleKeys.kbdJumpToTime: 'Перейти ко времени',
     LocaleKeys.kbdNextTrack: 'Следующая дорожка',
     LocaleKeys.kbdPreviousTrack: 'Предыдущая дорожка',
     LocaleKeys.kbdDeleteAndSkip:
@@ -374,6 +449,7 @@ class RuTranslations {
     LocaleKeys.albumFileProperties: 'Свойства файла',
     LocaleKeys.albumRemoveFromPlaylist: 'Убрать из плейлиста',
     LocaleKeys.albumDeleteFromDisk: 'Удалить с диска',
+    LocaleKeys.albumMoveToTrash: 'Переместить в корзину',
     LocaleKeys.albumName: 'Имя:',
     LocaleKeys.albumFormat: 'Формат:',
     LocaleKeys.albumSize: 'Размер:',

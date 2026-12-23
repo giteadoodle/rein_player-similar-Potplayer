@@ -10,6 +10,8 @@ import 'package:rein_player/features/playback/controller/ab_loop_controller.dart
 import 'package:rein_player/features/playback/controller/bookmark_controller.dart';
 import 'package:rein_player/features/playback/controller/subtitle_controller.dart';
 import 'package:rein_player/features/playback/controller/native_playback_backend_controller.dart';
+import 'package:rein_player/features/playback/controller/playback_speed_controller.dart';
+import 'package:rein_player/features/playback/controller/video_processing_controller.dart';
 import 'package:rein_player/features/playback/controller/volume_controller.dart';
 import 'package:rein_player/features/playback/models/video_audio_item.dart';
 import 'package:rein_player/features/player_frame/controller/window_actions_controller.dart';
@@ -152,6 +154,7 @@ class VideoAndControlController extends GetxController {
     addMediaStreamsForInfo();
     final playbackBackend = SettingsController.to.settings.playbackBackend;
     await NativePlaybackBackendController.to.setBackend(playbackBackend);
+    await VideoProcessingController.to.applyToActiveBackend();
     if (playbackBackend == PlaybackBackendKind.mpv) {
       await videoPlayerController.player
           .open(Media(media.playbackLocation ?? media.location));
@@ -159,6 +162,8 @@ class VideoAndControlController extends GetxController {
       await NativePlaybackBackendController.to
           .open(media.playbackLocation ?? media.location);
     }
+    await SubtitleController.to.onMediaOpened(media.location);
+    await PlaybackSpeedController.to.applyCurrentSpeed();
     await _recordPlayedMedia(media);
     await VolumeController.to.ensureVolume();
 
@@ -173,10 +178,6 @@ class VideoAndControlController extends GetxController {
       } else {
         await NativePlaybackBackendController.to.seek(savedPosition.toDouble());
       }
-    }
-
-    if (!SubtitleController.to.isSubtitleEnabled.value) {
-      await SubtitleController.to.disableSubtitle();
     }
 
     if (play) {
@@ -197,12 +198,35 @@ class VideoAndControlController extends GetxController {
     _startPositionSaver();
   }
 
+  Future<bool> seekChapter(int direction) async {
+    if (direction != -1 && direction != 1) {
+      throw ArgumentError.value(direction, 'direction', 'Must be -1 or 1.');
+    }
+    if (SettingsController.to.settings.playbackBackend !=
+            PlaybackBackendKind.mpv ||
+        currentVideo.value == null) {
+      return false;
+    }
+
+    final chapterCount = int.tryParse(
+          await VideoPlayer.getInstance.getProperty('chapter-list/count'),
+        ) ??
+        0;
+    if (chapterCount == 0) return false;
+
+    await VideoPlayer.getInstance.command([
+      'add',
+      'chapter',
+      direction.toString(),
+    ]);
+    return true;
+  }
+
   Future<void> _recordPlayedMedia(VideoOrAudioItem media) async {
-    final played =
-        storage.readData<List>(RpKeysConstants.playedMediaKey) ?? [];
+    final played = storage.readData<List>(RpKeysConstants.playedMediaKey) ?? [];
     final entries = played.whereType<Map>().where(
-      (entry) => entry['location'] != media.location,
-    );
+          (entry) => entry['location'] != media.location,
+        );
     final updated = [
       {
         'name': media.name,
@@ -264,12 +288,19 @@ class VideoAndControlController extends GetxController {
     if (isVideoCompleted.value) return;
     isVideoCompleted.value = true;
 
+    final repeatMode = SettingsController.to.settings.repeatPlaybackMode;
     final video = currentVideo.value;
     if (video != null) {
       final positions =
           storage.readData<Map>(RpKeysConstants.videoPositionsKey) ?? {};
       positions.remove(video.location);
       await storage.saveData(RpKeysConstants.videoPositionsKey, positions);
+    }
+
+    if (repeatMode == RepeatPlaybackMode.repeatItem) {
+      await _restartCurrentPlayback();
+      isVideoCompleted.value = false;
+      return;
     }
 
     final currentVideoIndex =
@@ -279,6 +310,13 @@ class VideoAndControlController extends GetxController {
 
     if (hasNextItem) {
       await AlbumContentController.to.goNextItemInPlaylist();
+    } else if (repeatMode == RepeatPlaybackMode.repeatPlaylist &&
+        AlbumContentController.to.currentContent.isNotEmpty) {
+      final firstMedia = AlbumContentController.to.currentContent
+          .firstWhereOrNull((item) => !item.isDirectory);
+      if (firstMedia != null) {
+        await AlbumContentController.to.playItem(firstMedia);
+      }
     } else {
       final behavior = SettingsController.to.settings.playlistEndBehavior;
       if (behavior == PlaylistEndBehavior.showHomeScreen) {
@@ -290,6 +328,17 @@ class VideoAndControlController extends GetxController {
     }
 
     isVideoCompleted.value = false;
+  }
+
+  Future<void> _restartCurrentPlayback() async {
+    if (SettingsController.to.settings.playbackBackend ==
+        PlaybackBackendKind.mpv) {
+      await videoPlayerController.player.seek(Duration.zero);
+      await videoPlayerController.player.play();
+    } else {
+      await NativePlaybackBackendController.to.seek(0);
+      await NativePlaybackBackendController.to.play();
+    }
   }
 
   Future<void> handleCommandLineArgs(List<String> args) async {

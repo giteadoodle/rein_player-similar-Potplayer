@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flex_color_picker/flex_color_picker.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
+import 'package:rein_player/features/playback/controller/subtitle_controller.dart';
 import 'package:rein_player/features/settings/controller/subtitle_styling_controller.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
 import 'package:rein_player/utils/constants/subtitle_constants.dart';
@@ -86,6 +87,7 @@ class SubtitleSettingsModal extends StatelessWidget {
                   ElevatedButton.icon(
                     onPressed: () async {
                       await SubtitleStylingController.to.resetToDefaults();
+                      await SubtitleController.to.applySubtitleDelay();
                       RpSnackbar.success(
                         title: LocaleKeys.subtitleResetToDefaults.tr,
                         message: LocaleKeys.subtitleResetMsg.tr,
@@ -105,7 +107,8 @@ class SubtitleSettingsModal extends StatelessWidget {
                     onPressed: () => Get.back(),
                     child: Text(
                       LocaleKeys.close.tr,
-                      style: const TextStyle(color: RpColors.accent, fontSize: 12),
+                      style:
+                          const TextStyle(color: RpColors.accent, fontSize: 12),
                     ),
                   ),
                 ],

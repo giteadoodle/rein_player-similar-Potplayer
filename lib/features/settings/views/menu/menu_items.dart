@@ -10,9 +10,11 @@ import 'package:rein_player/features/playback/controller/ab_loop_controller.dart
 import 'package:rein_player/features/playback/controller/bookmark_controller.dart';
 import 'package:rein_player/features/playback/controller/controls_controller.dart';
 import 'package:rein_player/features/playback/controller/native_playback_backend_controller.dart';
+import 'package:rein_player/features/playback/controller/playback_speed_controller.dart';
 import 'package:rein_player/features/playback/controller/playlist_type_controller.dart';
 import 'package:rein_player/features/playback/controller/subtitle_controller.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
+import 'package:rein_player/features/playback/controller/video_processing_controller.dart';
 import 'package:rein_player/features/player_frame/controller/window_actions_controller.dart';
 import 'package:rein_player/features/playlist/controller/album_content_controller.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
@@ -20,10 +22,13 @@ import 'package:rein_player/features/settings/views/menu/menu_item.dart';
 import 'package:rein_player/features/settings/views/keyboard_bindings_modal.dart';
 import 'package:rein_player/features/settings/views/about_dialog.dart';
 import 'package:rein_player/features/settings/views/subtitle_settings_modal.dart';
+import 'package:rein_player/features/playback/views/subtitle_sync_modal.dart';
 import 'package:rein_player/features/settings/views/seek_settings_modal.dart';
 import 'package:rein_player/features/settings/views/control_panel_modal.dart';
 import 'package:rein_player/features/settings/views/playback_system_info_dialog.dart';
 import 'package:rein_player/features/settings/views/open_url_dialog.dart';
+import 'package:rein_player/features/settings/views/playback_settings_modal.dart';
+import 'package:rein_player/features/playback/views/jump_to_time_dialog.dart';
 import 'package:rein_player/features/playlist/controller/album_controller.dart';
 import 'package:rein_player/features/playlist/views/edit_favorites_modal.dart';
 import 'package:rein_player/features/settings/views/screen_capture_settings_modal.dart';
@@ -38,6 +43,11 @@ List<RpMenuItem> get defaultMenuData {
   final availableAudioTracks = AudioTrackController.to.availableAudioTracks;
   final currentAudioTrack = AudioTrackController.to.currentAudioTrack.value;
   final currentLanguage = SettingsController.to.settings.language;
+  final chapterNavigationEnabled =
+      SettingsController.to.settings.playbackBackend ==
+              PlaybackBackendKind.mpv &&
+          VideoAndControlController.to.currentVideo.value != null;
+  final subtitleController = SubtitleController.to;
 
   return [
     /// Open file
@@ -176,11 +186,167 @@ List<RpMenuItem> get defaultMenuData {
           onTap: ControlsController.to.goNextItemInPlaylist,
         ),
         RpMenuItem(
-          icon: Icons.shuffle,
-          text: LocaleKeys.menuShufflePlaylist.tr,
-          onTap: () {
-            AlbumContentController.to.shufflePlaylistContent();
+          icon: Icons.bookmark,
+          text: LocaleKeys.menuChapterBookmark.tr,
+          subMenuItems: [
+            RpMenuItem(
+              icon: Icons.skip_previous,
+              text: LocaleKeys.menuPreviousChapter.tr,
+              enabled: chapterNavigationEnabled,
+              onTap: chapterNavigationEnabled
+                  ? () async {
+                      try {
+                        final moved =
+                            await VideoAndControlController.to.seekChapter(-1);
+                        if (!moved) {
+                          RpSnackbar.info(
+                            message: LocaleKeys.snackNoChapters.tr,
+                          );
+                        }
+                      } catch (error) {
+                        RpSnackbar.error(message: error.toString());
+                      }
+                    }
+                  : null,
+            ),
+            RpMenuItem(
+              icon: Icons.skip_next,
+              text: LocaleKeys.menuNextChapter.tr,
+              enabled: chapterNavigationEnabled,
+              onTap: chapterNavigationEnabled
+                  ? () async {
+                      try {
+                        final moved =
+                            await VideoAndControlController.to.seekChapter(1);
+                        if (!moved) {
+                          RpSnackbar.info(
+                            message: LocaleKeys.snackNoChapters.tr,
+                          );
+                        }
+                      } catch (error) {
+                        RpSnackbar.error(message: error.toString());
+                      }
+                    }
+                  : null,
+            ),
+            RpMenuItem(
+              icon: Icons.bookmark_add,
+              text: LocaleKeys.menuAddBookmark.tr,
+              onTap: BookmarkController.to.addBookmark,
+            ),
+            RpMenuItem(
+              icon: Icons.bookmarks,
+              text: LocaleKeys.menuShowBookmarks.tr,
+              onTap: BookmarkController.to.toggleBookmarkOverlay,
+            ),
+            RpMenuItem(
+              icon: Icons.skip_previous,
+              text: LocaleKeys.menuPreviousBookmark.tr,
+              onTap: BookmarkController.to.jumpToPreviousBookmark,
+            ),
+            RpMenuItem(
+              icon: Icons.skip_next,
+              text: LocaleKeys.menuNextBookmark.tr,
+              onTap: BookmarkController.to.jumpToNextBookmark,
+            ),
+          ],
+        ),
+        RpMenuItem(
+          icon: Icons.fast_forward,
+          text: LocaleKeys.menuJumpToTime.tr,
+          subMenuItems: [
+            RpMenuItem(
+              icon: Icons.schedule,
+              text: LocaleKeys.menuJumpToTime.tr,
+              onTap: () => Get.dialog(const JumpToTimeDialog()),
+            ),
+            RpMenuItem(
+              icon: Icons.first_page,
+              text: LocaleKeys.menuJumpToStart.tr,
+              onTap: () => ControlsController.to.seekToPosition(Duration.zero),
+            ),
+            RpMenuItem(
+              icon: Icons.center_focus_strong,
+              text: LocaleKeys.menuJumpToMiddle.tr,
+              onTap: () {
+                final duration = ControlsController.to.videoDuration.value;
+                if (duration != null) {
+                  ControlsController.to.seekToPosition(duration ~/ 2);
+                }
+              },
+            ),
+            RpMenuItem(
+              icon: Icons.last_page,
+              text: LocaleKeys.menuJumpNearEnd.tr,
+              onTap: () {
+                final duration = ControlsController.to.videoDuration.value;
+                if (duration != null) {
+                  ControlsController.to.seekToPosition(
+                    duration - const Duration(seconds: 30),
+                  );
+                }
+              },
+            ),
+          ],
+        ),
+        RpMenuItem(
+          icon: Icons.speed,
+          text: LocaleKeys.menuSpeed.tr,
+          subMenuItems: [
+            RpMenuItem(
+              icon: Icons.remove,
+              text: LocaleKeys.menuSpeedDown.tr,
+              onTap: PlaybackSpeedController.to.decreaseSpeed,
+            ),
+            RpMenuItem(
+              icon: Icons.add,
+              text: LocaleKeys.menuSpeedUp.tr,
+              onTap: PlaybackSpeedController.to.increaseSpeed,
+            ),
+            RpMenuItem(
+              icon: Icons.speed,
+              text: LocaleKeys.menuNormalSpeed.tr,
+              onTap: () => PlaybackSpeedController.to.updateSpeed(1),
+            ),
+          ],
+        ),
+        RpMenuItem(
+          icon: Icons.repeat,
+          text: LocaleKeys.menuRepeatPlayback.tr,
+          subMenuItems: [
+            for (final mode in RepeatPlaybackMode.values)
+              RpMenuItem(
+                icon: SettingsController.to.settings.repeatPlaybackMode == mode
+                    ? Icons.check
+                    : null,
+                text: switch (mode) {
+                  RepeatPlaybackMode.disabled =>
+                    LocaleKeys.menuRepeatDisabled.tr,
+                  RepeatPlaybackMode.repeatPlaylist =>
+                    LocaleKeys.menuRepeatPlaylist.tr,
+                  RepeatPlaybackMode.repeatItem => LocaleKeys.menuRepeatItem.tr,
+                },
+                onTap: () => SettingsController.to
+                    .updatePlaybackPreferences(repeatPlaybackMode: mode),
+              ),
+          ],
+        ),
+        RpMenuItem(
+          icon: SettingsController.to.settings.shufflePlaybackMode
+              ? Icons.check
+              : Icons.shuffle,
+          text: LocaleKeys.menuShufflePlayback.tr,
+          onTap: () async {
+            final enabled = !SettingsController.to.settings.shufflePlaybackMode;
+            await SettingsController.to
+                .updatePlaybackPreferences(shufflePlaybackMode: enabled);
+            AlbumContentController.to.setShufflePlaybackMode(enabled);
           },
+        ),
+        RpMenuItem(
+          icon: Icons.settings,
+          text: LocaleKeys.menuPlaybackSettings.tr,
+          onTap: () => Get.dialog(const PlaybackSettingsModal()),
         ),
       ],
     ),
@@ -193,12 +359,42 @@ List<RpMenuItem> get defaultMenuData {
         RpMenuItem(
           icon: Icons.add,
           text: LocaleKeys.menuAddSubtitle.tr,
-          onTap: SubtitleController.to.loadSubtitle,
+          onTap: subtitleController.loadSubtitle,
+          enabled: subtitleController.isSupported,
+        ),
+        RpMenuItem(
+          icon: subtitleController.isSubtitleEnabled.value
+              ? Icons.visibility
+              : Icons.visibility_off,
+          text: LocaleKeys.menuShowHideSubtitles.tr,
+          onTap: subtitleController.toggleSubtitle,
+          enabled: subtitleController.isSupported,
         ),
         RpMenuItem(
           icon: Icons.remove,
           text: LocaleKeys.menuDisableSubtitle.tr,
-          onTap: SubtitleController.to.disableSubtitle,
+          onTap: subtitleController.disableSubtitle,
+          enabled: subtitleController.isSupported,
+        ),
+        RpMenuItem(
+          icon: Icons.sync,
+          text: LocaleKeys.menuSubtitleSync.tr,
+          onTap: () => Get.dialog(const SubtitleSyncModal()),
+          enabled: subtitleController.isSupported,
+        ),
+        RpMenuItem(
+          icon: Icons.save_as,
+          text: LocaleKeys.menuSaveSubtitleAsVideo.tr,
+          onTap: subtitleController.saveSubtitleAsVideoFilename,
+          enabled: subtitleController.isSupported &&
+              subtitleController.canSaveCurrentSubtitle,
+        ),
+        RpMenuItem(
+          icon: Icons.save,
+          text: LocaleKeys.menuSaveSubtitleAs.tr,
+          onTap: subtitleController.saveSubtitleAs,
+          enabled: subtitleController.isSupported &&
+              subtitleController.canSaveCurrentSubtitle,
         ),
         RpMenuItem(
           icon: Icons.settings,
@@ -206,6 +402,21 @@ List<RpMenuItem> get defaultMenuData {
           onTap: () {
             Get.dialog(const SubtitleSettingsModal());
           },
+          enabled: subtitleController.isSupported,
+        ),
+        RpMenuItem(
+          icon: Icons.info_outline,
+          text: LocaleKeys.menuSubtitleLimits.tr,
+          onTap: () => Get.dialog(
+            AlertDialog(
+              scrollable: true,
+              title: Text(LocaleKeys.menuSubtitleLimits.tr),
+              content: Text(
+                '${LocaleKeys.subtitleBackendUnavailable.tr}\n\n'
+                '${LocaleKeys.subtitleUnsupportedFeatures.tr}',
+              ),
+            ),
+          ),
         ),
       ],
     ),
@@ -319,6 +530,7 @@ List<RpMenuItem> get defaultMenuData {
                   }
                   await SettingsController.to.updatePlaybackBackend(backend);
                   await NativePlaybackBackendController.to.setBackend(backend);
+                  await VideoProcessingController.to.applyToActiveBackend();
                 },
               ),
           ],

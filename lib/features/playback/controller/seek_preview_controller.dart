@@ -4,6 +4,7 @@ import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/features/playback/controller/controls_controller.dart';
+import 'package:rein_player/features/settings/controller/settings_controller.dart';
 
 class SeekPreviewController extends GetxController {
   static SeekPreviewController get to => Get.find();
@@ -60,7 +61,12 @@ class SeekPreviewController extends GetxController {
     required double progress,
     required RenderBox progressBarBox,
   }) async {
-    if (_previewPlayer == null) return;
+    final settings = SettingsController.to.settings;
+    if (!settings.showThumbnailPreviewOnNavBar &&
+        !settings.showTimeInfoOnTooltip) {
+      hidePreview();
+      return;
+    }
 
     final currentVideo = VideoAndControlController.to.currentVideo.value;
     if (currentVideo == null) return;
@@ -76,13 +82,14 @@ class SeekPreviewController extends GetxController {
     final screenPosition = progressBarBox.localToGlobal(position);
     previewPosition.value = screenPosition;
 
-    if (_previewPlayer!.state.playlist.medias.isEmpty ||
-        _previewPlayer!.state.playlist.medias.first.uri !=
-            currentVideo.location) {
-      await _loadPreviewVideo(currentVideo.location);
+    if (settings.showThumbnailPreviewOnNavBar && _previewPlayer != null) {
+      if (_previewPlayer!.state.playlist.medias.isEmpty ||
+          _previewPlayer!.state.playlist.medias.first.uri !=
+              currentVideo.location) {
+        await _loadPreviewVideo(currentVideo.location);
+      }
+      await _previewPlayer!.seek(timestamp);
     }
-
-    await _previewPlayer!.seek(timestamp);
 
     isPreviewVisible.value = true;
   }
@@ -104,6 +111,12 @@ class SeekPreviewController extends GetxController {
     required double progress,
     required RenderBox progressBarBox,
   }) {
+    final settings = SettingsController.to.settings;
+    if (!settings.showThumbnailPreviewOnNavBar &&
+        !settings.showTimeInfoOnTooltip) {
+      hidePreview();
+      return;
+    }
     if (!isPreviewVisible.value) {
       showPreview(
         position: position,
@@ -122,7 +135,9 @@ class SeekPreviewController extends GetxController {
       final screenPosition = progressBarBox.localToGlobal(position);
       previewPosition.value = screenPosition;
 
-      _previewPlayer?.seek(timestamp);
+      if (settings.showThumbnailPreviewOnNavBar) {
+        _previewPlayer?.seek(timestamp);
+      }
     }
   }
 

@@ -8,6 +8,7 @@ import 'package:rein_player/features/playback/controller/controls_controller.dar
 import 'package:rein_player/features/playback/controller/playback_speed_controller.dart';
 import 'package:rein_player/features/playback/controller/subtitle_controller.dart';
 import 'package:rein_player/features/playback/controller/volume_controller.dart';
+import 'package:rein_player/features/playback/views/jump_to_time_dialog.dart';
 import 'package:rein_player/features/player_frame/controller/navigation_context_controller.dart';
 import 'package:rein_player/features/player_frame/controller/window_actions_controller.dart';
 import 'package:rein_player/features/playlist/controller/album_content_controller.dart';
@@ -16,6 +17,7 @@ import 'package:rein_player/features/settings/controller/keyboard_preferences_co
 import 'package:rein_player/features/settings/views/keyboard_bindings_modal.dart';
 import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
+import 'package:rein_player/utils/device/rp_device_utils.dart';
 
 class KeyboardController extends GetxController {
   static KeyboardController get to => Get.find();
@@ -111,9 +113,8 @@ class KeyboardController extends GetxController {
 
       // Play selected item in playlist context with Enter/Space
       if (actionContext == ActionContext.playlist &&
-          (currentKey == LogicalKeyboardKey.enter || 
-           currentKey == LogicalKeyboardKey.space)) {
-        
+          (currentKey == LogicalKeyboardKey.enter ||
+              currentKey == LogicalKeyboardKey.space)) {
         // If an item is highlighted, play it
         if (AlbumContentController.to.selectedIndex.value >= 0) {
           AlbumContentController.to.playSelectedItem();
@@ -171,19 +172,22 @@ class KeyboardController extends GetxController {
           currentKey == keyBindings['toggle_ab_loop_overlay'] ||
           currentKey == keyBindings['toggle_ab_loop_playback']) {
         // Ctrl+Shift+L: Toggle A-B loop playback
-        if (isCtrlPressed && isShiftPressed &&
+        if (isCtrlPressed &&
+            isShiftPressed &&
             currentKey == keyBindings['toggle_ab_loop_playback']) {
           ABLoopController.to.toggleABLoopPlayback();
           return;
         }
         // Ctrl+L: Add segment at current position
-        if (isCtrlPressed && !isShiftPressed &&
+        if (isCtrlPressed &&
+            !isShiftPressed &&
             currentKey == keyBindings['add_ab_loop_segment']) {
           ABLoopController.to.addSegmentAtCurrentPosition();
           return;
         }
         // L alone: Toggle A-B loop overlay
-        if (!isCtrlPressed && !isShiftPressed &&
+        if (!isCtrlPressed &&
+            !isShiftPressed &&
             currentKey == keyBindings['toggle_ab_loop_overlay']) {
           ABLoopController.to.toggleOverlay();
           return;
@@ -227,7 +231,8 @@ class KeyboardController extends GetxController {
       }
 
       // Toggle keyboard bindings (with Ctrl modifier)
-      if (currentKey == keyBindings['toggle_keyboard_bindings'] && isCtrlPressed) {
+      if (currentKey == keyBindings['toggle_keyboard_bindings'] &&
+          isCtrlPressed) {
         Get.dialog(const KeyboardBindingsModal());
         return;
       }
@@ -240,6 +245,13 @@ class KeyboardController extends GetxController {
 
       if (currentKey == keyBindings['increase_speed']) {
         PlaybackSpeedController.to.increaseSpeed();
+        return;
+      }
+
+      if (currentKey == keyBindings['jump_to_time'] &&
+          !isCtrlPressed &&
+          !isShiftPressed) {
+        Get.dialog(const JumpToTimeDialog());
         return;
       }
 
@@ -260,11 +272,19 @@ class KeyboardController extends GetxController {
             await AlbumContentController.to.deleteCurrentItemAndSkip();
         if (success) {
           RpSnackbar.success(
-            title: LocaleKeys.snackDeleted.tr,
-            message: LocaleKeys.snackDeletedAndSkipped.tr,
+            title: RpDeviceUtils.isLinux()
+                ? LocaleKeys.snackMovedToTrash.tr
+                : LocaleKeys.snackDeleted.tr,
+            message: RpDeviceUtils.isLinux()
+                ? LocaleKeys.snackMovedToTrashAndSkipped.tr
+                : LocaleKeys.snackDeletedAndSkipped.tr,
           );
         } else {
-          RpSnackbar.error(message: LocaleKeys.snackFailedDeleteFile.tr);
+          RpSnackbar.error(
+            message: RpDeviceUtils.isLinux()
+                ? LocaleKeys.snackFailedMoveToTrash.tr
+                : LocaleKeys.snackFailedDeleteFile.tr,
+          );
         }
         return;
       }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
 import 'package:rein_player/utils/constants/rp_keys.dart';
+import 'package:rein_player/utils/constants/subtitle_constants.dart';
 
 /// Model for subtitle customization settings
 class SubtitleSettings {
@@ -31,6 +32,9 @@ class SubtitleSettings {
   /// Text alignment
   TextAlign textAlign;
 
+  /// Subtitle delay in seconds; positive values show subtitles later.
+  double delaySeconds;
+
   SubtitleSettings({
     this.fontFamily = 'Segoe UI',
     this.fontSize = 20.0,
@@ -41,6 +45,7 @@ class SubtitleSettings {
     this.outlineColor = Colors.black,
     this.outlineWidth = 1.5,
     this.textAlign = TextAlign.center,
+    this.delaySeconds = 0.0,
   });
 
   /// Create from JSON
@@ -69,8 +74,18 @@ class SubtitleSettings {
       outlineWidth:
           (json[RpKeysConstants.subtitleOutlineWidthKey] as num?)?.toDouble() ??
               1.5,
-      textAlign: TextAlign
-          .values[json[RpKeysConstants.subtitleTextAlignKey] as int? ?? 1],
+      textAlign: TextAlign.values[
+          (json[RpKeysConstants.subtitleTextAlignKey] as int? ?? 1)
+              .clamp(0, TextAlign.values.length - 1)
+              .toInt()],
+      delaySeconds: (json[RpKeysConstants.subtitleDelaySecondsKey] as num?)
+              ?.toDouble()
+              .clamp(
+                -SubtitleConstants.maxDelaySeconds,
+                SubtitleConstants.maxDelaySeconds,
+              )
+              .toDouble() ??
+          0.0,
     );
   }
 
@@ -86,6 +101,7 @@ class SubtitleSettings {
       RpKeysConstants.subtitleOutlineColorKey: outlineColor.value,
       RpKeysConstants.subtitleOutlineWidthKey: outlineWidth,
       RpKeysConstants.subtitleTextAlignKey: textAlign.index,
+      RpKeysConstants.subtitleDelaySecondsKey: delaySeconds,
     };
   }
 
@@ -100,6 +116,7 @@ class SubtitleSettings {
     Color? outlineColor,
     double? outlineWidth,
     TextAlign? textAlign,
+    double? delaySeconds,
   }) {
     return SubtitleSettings(
       fontFamily: fontFamily ?? this.fontFamily,
@@ -111,6 +128,7 @@ class SubtitleSettings {
       outlineColor: outlineColor ?? this.outlineColor,
       outlineWidth: outlineWidth ?? this.outlineWidth,
       textAlign: textAlign ?? this.textAlign,
+      delaySeconds: delaySeconds ?? this.delaySeconds,
     );
   }
 
