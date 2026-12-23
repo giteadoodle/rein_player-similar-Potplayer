@@ -1,11 +1,16 @@
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_context_menu/flutter_context_menu.dart';
-import 'package:media_kit/media_kit.dart';
 import 'package:get/get.dart';
+import 'package:media_kit/media_kit.dart';
 import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
+import 'package:rein_player/features/playback/views/online_subtitle_search_dialog.dart';
+import 'package:rein_player/features/playback/views/subtitle_translation_dialog.dart';
+import 'package:rein_player/features/playback/views/whisper_subtitle_dialog.dart';
 import 'package:rein_player/features/playback/controller/audio_track_controller.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:rein_player/features/playback/controller/ab_loop_controller.dart';
 import 'package:rein_player/features/playback/controller/bookmark_controller.dart';
 import 'package:rein_player/features/playback/controller/controls_controller.dart';
@@ -361,6 +366,36 @@ List<RpMenuItem> get defaultMenuData {
           text: LocaleKeys.menuAddSubtitle.tr,
           onTap: subtitleController.loadSubtitle,
           enabled: subtitleController.isSupported,
+        ),
+        RpMenuItem(
+          icon: Icons.cloud_download_outlined,
+          text: LocaleKeys.menuSearchOnlineSubtitle.tr,
+          onTap: () => Get.dialog(const OnlineSubtitleSearchDialog()),
+          enabled: Platform.isLinux &&
+              subtitleController.isSupported &&
+              subtitleController.currentMediaLocation.isNotEmpty,
+        ),
+        RpMenuItem(
+          icon: Icons.key,
+          text: LocaleKeys.menuSubtitleSearchSettings.tr,
+          onTap: () => Get.dialog(const OpenSubtitleSettingsDialog()),
+          enabled: Platform.isLinux,
+        ),
+        RpMenuItem(
+          icon: Icons.translate,
+          text: LocaleKeys.menuTranslateSubtitle.tr,
+          onTap: () => Get.dialog(const SubtitleTranslationDialog()),
+          enabled: Platform.isLinux &&
+              subtitleController.isSupported &&
+              subtitleController.canSaveCurrentSubtitle,
+        ),
+        RpMenuItem(
+          icon: Icons.graphic_eq,
+          text: LocaleKeys.menuGenerateSubtitle.tr,
+          onTap: () => Get.dialog(const WhisperSubtitleDialog()),
+          enabled: Platform.isLinux &&
+              subtitleController.isSupported &&
+              (subtitleController.localMediaPath?.isNotEmpty ?? false),
         ),
         RpMenuItem(
           icon: subtitleController.isSubtitleEnabled.value

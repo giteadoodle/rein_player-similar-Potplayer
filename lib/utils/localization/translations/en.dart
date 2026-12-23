@@ -91,6 +91,10 @@ class EnTranslations {
     LocaleKeys.menuShowHideSubtitles: 'Show/Hide Subtitles',
     LocaleKeys.menuSubtitleSync: 'Adjust Subtitle Sync',
     LocaleKeys.menuSubtitleSettings: 'Subtitle Settings',
+    LocaleKeys.menuSearchOnlineSubtitle: 'Search Online Subtitles',
+    LocaleKeys.menuSubtitleSearchSettings: 'OpenSubtitles Account...',
+    LocaleKeys.menuTranslateSubtitle: 'Translate Loaded Subtitle',
+    LocaleKeys.menuGenerateSubtitle: 'Generate Subtitle from Audio',
     LocaleKeys.menuSaveSubtitleAsVideo: 'Save Subtitle as Video Filename',
     LocaleKeys.menuSaveSubtitleAs: 'Save Subtitle As...',
     LocaleKeys.menuSubtitleLimits: 'Linux Subtitle Feature Availability',
@@ -289,7 +293,52 @@ class EnTranslations {
     LocaleKeys.subtitleBackendUnavailable:
         'Subtitle tracks are currently available only with the mpv backend. GStreamer and VLC do not expose subtitle tracks to the app.',
     LocaleKeys.subtitleUnsupportedFeatures:
-        'Not implemented: online subtitle search/download, online translation, Whisper speech recognition, 3D/TV-Out/VMR/EVR rendering, and advanced subtitle processing. These features are not shown as working controls.',
+        'Not implemented: online subtitle translation, real-time transcription, 3D/TV-Out/VMR/EVR rendering, and advanced subtitle processing. Windows-only output modes use the mpv/libass subtitle renderer on Linux instead.',
+    LocaleKeys.subtitleSearchTitle: 'Search OpenSubtitles',
+    LocaleKeys.subtitleSearchHint: 'Movie or episode title',
+    LocaleKeys.subtitleLanguage: 'Subtitle language',
+    LocaleKeys.subtitleSearch: 'Search',
+    LocaleKeys.subtitleSearchNoResults: 'No subtitles found.',
+    LocaleKeys.subtitleConfigureProvider: 'Configure OpenSubtitles',
+    LocaleKeys.subtitleApiKey: 'OpenSubtitles API key',
+    LocaleKeys.subtitleAccountName: 'OpenSubtitles username',
+    LocaleKeys.subtitleAccountPassword: 'OpenSubtitles password',
+    LocaleKeys.subtitleCredentialsSaved:
+        'OpenSubtitles credentials saved in the system keyring.',
+    LocaleKeys.subtitleDownload: 'Download and load',
+    LocaleKeys.subtitleProviderPrivacy:
+        'Search sends the title and selected language to OpenSubtitles. Downloads require an OpenSubtitles account. Credentials are stored in the system keyring.',
+    LocaleKeys.subtitleTranslationTitle: 'Offline Subtitle Translation',
+    LocaleKeys.subtitleSourceLanguage: 'Source language',
+    LocaleKeys.subtitleTargetLanguage: 'Target language',
+    LocaleKeys.subtitleTranslationDisplay: 'Display',
+    LocaleKeys.subtitleTranslationOnly: 'Translation only',
+    LocaleKeys.subtitleOriginalFirst: 'Original, then translation',
+    LocaleKeys.subtitleTranslationFirst: 'Translation, then original',
+    LocaleKeys.subtitleTranslationPrivacy:
+        'Argos Translate runs locally. Language models are downloaded only when you translate; subtitle text is not sent to a cloud service.',
+    LocaleKeys.subtitleTranslationPreparing:
+        'Preparing the local engine or language model. First use may take several minutes and require an internet connection.',
+    LocaleKeys.subtitleTranslationApplied:
+        'Translated subtitles are now displayed.',
+    LocaleKeys.subtitleTranslationNoFile:
+        'Load an SRT or WebVTT subtitle first.',
+    LocaleKeys.subtitleRestoreOriginal: 'Restore original',
+    LocaleKeys.subtitleOriginalRestored: 'Original subtitles restored.',
+    LocaleKeys.subtitleTranslate: 'Translate',
+    LocaleKeys.subtitleWhisperTitle: 'Generate Subtitles with Whisper',
+    LocaleKeys.subtitleWhisperPrivacy:
+        'Whisper runs locally on CPU. The selected model is downloaded from Hugging Face on first use; media is not uploaded.',
+    LocaleKeys.subtitleWhisperModel: 'Model',
+    LocaleKeys.subtitleWhisperLanguage: 'Spoken language',
+    LocaleKeys.subtitleWhisperAuto: 'Auto-detect',
+    LocaleKeys.subtitleWhisperEnglish: 'English',
+    LocaleKeys.subtitleWhisperIndonesian: 'Indonesian',
+    LocaleKeys.subtitleWhisperDownloading: 'Downloading speech model…',
+    LocaleKeys.subtitleWhisperConverting: 'Extracting audio with FFmpeg…',
+    LocaleKeys.subtitleWhisperTranscribing: 'Transcribing on CPU…',
+    LocaleKeys.subtitleWhisperLocalMediaRequired:
+        'Whisper subtitle generation requires a local media file.',
     LocaleKeys.subtitleMissingFile: 'The saved subtitle file no longer exists.',
     LocaleKeys.subtitleFilePathUnavailable:
         'The selected subtitle file has no readable local path.',

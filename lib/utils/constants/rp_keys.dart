@@ -25,6 +25,9 @@ class RpKeysConstants {
   static const String subtitleTextAlignKey = "subtitleTextAlign";
   static const String subtitleDelaySecondsKey = "subtitleDelaySeconds";
   static const String subtitleSelectionsKey = "subtitleSelections";
+  static const String subtitleTranslationSettingsKey =
+      "subtitleTranslationSettings";
+  static const String whisperSubtitleSettingsKey = "whisperSubtitleSettings";
 
   /// playlist
   static const String playlistTypeStorageKey = "playlistTypeStorageKey";

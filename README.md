@@ -194,13 +194,19 @@ sudo apt install \
   libcurl4 \
   libsecret-1-0 \
   curl \
-  libsecret-tools
+  libsecret-tools \
+  ffmpeg \
+  python3 \
+  python3-venv
 ```
 
 Build-only packages:
 
 ```bash
 sudo apt install \
+  build-essential \
+  cmake \
+  git \
   ninja-build \
   libgtk-3-dev \
   libmpv-dev \
@@ -223,12 +229,27 @@ Remote album runtime dependencies are `curl` (FTP/HTTP/WebDAV operations) and
 it has no separate apt package. Password-backed remote albums require an active
 desktop Secret Service provider.
 
+Subtitle tools use OpenSubtitles for online search, Argos Translate for offline
+translation, and whisper.cpp v1.7.6 (MIT) for CPU-based speech recognition.
+Whisper models are downloaded on demand and kept in the user's ReinPlayer data
+directory; media is converted locally by FFmpeg and is not uploaded. The
+Debian package depends on `ffmpeg`, `python3`, and `python3-venv`; building the
+package also requires `build-essential`, `cmake`, and `git` to compile the
+bundled whisper.cpp CLI. Argos Translate uses the Python package
+`argostranslate==1.9.6` in an isolated user virtual environment; the Python
+environment and language packages are installed only when the user invokes
+translation. The `crypto` Dart package verifies downloaded model files and
+does not add an apt dependency.
+
 ### 🎵 Audio & Subtitles
 
 - Multi-audio track support with automatic detection and manual selection
 - Audio track switching via context menu or settings
 - Auto-load subtitles from the same folder as the video
 - Manual subtitle loading (SRT, VTT formats)
+- Search/download subtitles through OpenSubtitles (Linux/mpv; credentials use Secret Service)
+- Translate SRT/WebVTT offline with Argos Translate; models install on first use
+- Generate SRT subtitles from local media with bundled CPU whisper.cpp; select tiny/base/small/medium models downloaded on demand
 - Enable / Disable subtitles with customizable shortcuts
 - **Comprehensive subtitle customization**:
   - Font family selection (12+ fonts available)

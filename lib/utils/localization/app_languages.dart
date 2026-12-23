@@ -2,13 +2,7 @@ import 'package:flutter/material.dart';
 
 enum AppLanguage {
   english('en', 'English'),
-  simplifiedChinese('zh_CN', '简体中文'),
-  japanese('ja', '日本語'),
-  korean('ko', '한국어'),
-  french('fr', 'Français'),
-  german('de', 'Deutsch'),
-  spanish('es', 'Español'),
-  russian('ru', 'Русский');
+  indonesian('id', 'Indonesian');
 
   const AppLanguage(this.code, this.displayName);
 

@@ -28,7 +28,6 @@ class SettingsController extends GetxController {
         storedSettings[RpKeysConstants.languageKey] == null) {
       settings.language = AppLanguage.fromDeviceLocale(Get.deviceLocale);
     }
-    Get.updateLocale(settings.language.locale);
   }
 
   Future<void> updateLanguage(AppLanguage language) async {

@@ -33,6 +33,7 @@ function build_deb_package() {
       strip "$library"
     done
     cp -fr "${PROJECT_DIR}/build/linux/x64/release/bundle/." "${PACKAGE_DIR}/usr/lib/reinplayer"
+    bash "${CURRENT_DIR}/build-whisper.sh" "${PACKAGE_DIR}"
     ln -sf "../lib/reinplayer/rein_player" "${PACKAGE_DIR}/usr/bin/reinplayer"
     dpkg-deb --build --root-owner-group "${PACKAGE_DIR}" "${PROJECT_DIR}/build/reinplayer_${VERSION}_linux_amd64.deb"
 }

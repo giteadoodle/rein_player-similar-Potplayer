@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:path/path.dart' as p;
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
+import 'package:rein_player/core/open_subtitles_service.dart';
 import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/core/video_player.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
@@ -22,9 +23,11 @@ class SubtitleController extends GetxController {
 
   final storage = RpLocalStorage();
   final player = VideoAndControlController.to.videoPlayerController.player;
+  final openSubtitles = OpenSubtitlesService.instance;
 
   final RxBool isSubtitleEnabled = false.obs;
   String currentSubtitleContent = '';
+  String? translatedSubtitleContent;
   String currentSubtitlePath = '';
   String currentMediaLocation = '';
 
@@ -33,6 +36,11 @@ class SubtitleController extends GetxController {
 
   bool get canSaveCurrentSubtitle =>
       currentSubtitleContent.isNotEmpty && currentSubtitlePath.isNotEmpty;
+
+  String? get localMediaPath => _tryLocalMediaPath(currentMediaLocation);
+
+  String get displayedSubtitleContent =>
+      translatedSubtitleContent ?? currentSubtitleContent;
 
   @override
   void onInit() {
@@ -43,6 +51,7 @@ class SubtitleController extends GetxController {
   Future<void> onMediaOpened(String mediaLocation) async {
     currentMediaLocation = mediaLocation;
     currentSubtitleContent = '';
+    translatedSubtitleContent = null;
     currentSubtitlePath = '';
     if (!isSupported) return;
     if (_tryLocalMediaPath(mediaLocation) == null) {
@@ -104,6 +113,74 @@ class SubtitleController extends GetxController {
     await _loadSubtitleFile(filePath, showSuccess: true);
   }
 
+  Future<bool> downloadOnlineSubtitle(OpenSubtitleResult result) async {
+    if (!_ensureSupported()) return false;
+    if (currentMediaLocation.isEmpty) {
+      RpSnackbar.error(message: LocaleKeys.noVideoPlaying.tr);
+      return false;
+    }
+    try {
+      final downloaded = await openSubtitles.download(result);
+      await loadDownloadedSubtitle(downloaded);
+      return true;
+    } catch (error, stackTrace) {
+      debugPrint('Could not download OpenSubtitles subtitle: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      RpSnackbar.error(message: error.toString());
+      return false;
+    }
+  }
+
+  Future<void> loadDownloadedSubtitle(DownloadedSubtitle subtitle) async {
+    await loadSubtitleContent(subtitle.fileName, subtitle.content);
+  }
+
+  Future<void> loadSubtitleContent(String fileName, String content) async {
+    if (!_ensureSupported()) {
+      throw StateError(LocaleKeys.subtitleBackendUnavailable.tr);
+    }
+    final extension = p.extension(fileName).replaceFirst('.', '').toLowerCase();
+    if (!_subtitleExtensions.contains(extension)) {
+      throw const FormatException(
+        'The subtitle has an unsupported file format.',
+      );
+    }
+    final home = Platform.environment['HOME'];
+    final baseDirectory = Platform.environment['XDG_DATA_HOME'] ??
+        (home == null ? null : p.join(home, '.local', 'share'));
+    if (baseDirectory == null || baseDirectory.isEmpty) {
+      throw StateError('Could not determine the user data directory.');
+    }
+    final directory =
+        Directory(p.join(baseDirectory, 'reinplayer', 'subtitles'));
+    await directory.create(recursive: true);
+    final name = p
+        .basenameWithoutExtension(fileName)
+        .replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
+    final output = File(
+      p.join(
+        directory.path,
+        '${name.isEmpty ? 'subtitle' : name}-'
+        '${DateTime.now().microsecondsSinceEpoch}.$extension',
+      ),
+    );
+    await output.writeAsString(content);
+    await _loadSubtitleFile(output.path, showSuccess: true);
+  }
+
+  Future<void> applyTranslatedSubtitle(String content) async {
+    if (!_ensureSupported()) return;
+    translatedSubtitleContent = content;
+    isSubtitleEnabled.value = true;
+    await _applySelectedTrack(forceEnabled: true);
+    await _persistSubtitleEnabled();
+  }
+
+  Future<void> restoreOriginalSubtitle() async {
+    translatedSubtitleContent = null;
+    await _applySelectedTrack();
+  }
+
   Future<void> _loadSubtitleFile(
     String filePath, {
     required bool showSuccess,
@@ -118,6 +195,7 @@ class SubtitleController extends GetxController {
     try {
       final content = await File(filePath).readAsString();
       currentSubtitleContent = content;
+      translatedSubtitleContent = null;
       currentSubtitlePath = filePath;
       if (enableSubtitle) isSubtitleEnabled.value = true;
       await _applySelectedTrack(forceEnabled: enableSubtitle);
@@ -231,7 +309,7 @@ class SubtitleController extends GetxController {
   Future<void> _writeSubtitle(String selectedPath) async {
     final outputPath = p.setExtension(selectedPath, _currentSubtitleExtension);
     try {
-      await File(outputPath).writeAsString(currentSubtitleContent);
+      await File(outputPath).writeAsString(displayedSubtitleContent);
       currentSubtitlePath = outputPath;
       await _saveSubtitleSelection();
       RpSnackbar.success(
@@ -272,7 +350,7 @@ class SubtitleController extends GetxController {
       await player.setSubtitleTrack(SubtitleTrack.no());
     } else if (currentSubtitleContent.isNotEmpty) {
       await player.setSubtitleTrack(
-        SubtitleTrack.data(currentSubtitleContent),
+        SubtitleTrack.data(displayedSubtitleContent),
       );
     } else {
       await player.setSubtitleTrack(SubtitleTrack.auto());
